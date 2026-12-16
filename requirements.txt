@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+tensorflow
+pytorch-tabnet
+torch
+xgboost
+shap
+matplotlib
+seaborn
+joblib
+flask
+gunicorn
