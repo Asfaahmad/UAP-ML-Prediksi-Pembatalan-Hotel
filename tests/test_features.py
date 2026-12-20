@@ -47,3 +47,13 @@ def test_split_by_time_no_overlap(raw_df):
 def test_split_sizes_nonzero(raw_df):
     parts = split_by_time(add_features(clean(raw_df)))
     assert all(len(p) > 0 for p in parts)
+
+
+def test_add_features_invalid_day_clipped_to_month_end(raw_df):
+    row = clean(raw_df).iloc[[0]].copy()
+    row["arrival_date_year"] = 2017
+    row["arrival_date_month"] = "June"
+    row["arrival_date_day_of_month"] = 31
+    out = add_features(row)
+    assert out["tanggal_kedatangan"].iloc[0] == pd.Timestamp("2017-06-30")
+    assert out["bulan_kedatangan"].iloc[0] == 6

@@ -39,9 +39,12 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     out["bulan_kedatangan"] = out["arrival_date_month"].map(MONTHS).astype(int)
-    out["tanggal_kedatangan"] = pd.to_datetime(dict(
-        year=out["arrival_date_year"], month=out["bulan_kedatangan"],
-        day=out["arrival_date_day_of_month"]))
+    awal_bulan = pd.to_datetime(dict(year=out["arrival_date_year"], month=out["bulan_kedatangan"], day=1))
+    # hari dipotong ke akhir bulan (mis. 31 Juni -> 30 Juni); kombinasi seperti ini muncul saat SHAP
+    # mengganti bulan sebuah booking dengan bulan dari data latar
+    hari = out["arrival_date_day_of_month"].astype(int).clip(1, None)
+    hari = hari.where(hari <= awal_bulan.dt.days_in_month, awal_bulan.dt.days_in_month)
+    out["tanggal_kedatangan"] = awal_bulan + pd.to_timedelta(hari - 1, unit="D")
     out["musim"] = out["bulan_kedatangan"].map(MUSIM)
     out["total_malam"] = out["stays_in_weekend_nights"] + out["stays_in_week_nights"]
     out["total_tamu"] = out["adults"] + out["children"] + out["babies"]
