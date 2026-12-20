@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Laporan night audit{% endblock %}
+{% block body_class %}terang{% endblock %}
+{% block head %}
+<style>
+.judul-audit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--lobi); padding-bottom: 16px; }
+.judul-audit h1 { font-size: clamp(48px, 6vw, 72px); font-weight: 800; }
+section h2 { font-size: 30px; margin-bottom: 6px; }
+.sub { font-size: 14.5px; color: #3D5652; margin: 0 0 14px; max-width: 70ch; }
+.grafik { position: relative; }
+.grafik svg { width: 100%; display: block; overflow: visible; }
+.tt { position: absolute; pointer-events: none; background: var(--lobi); color: var(--linen); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; opacity: 0; transition: opacity .12s; z-index: 3; }
+.legenda-g { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; margin-bottom: 8px; }
+.legenda-g span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-g i { width: 14px; height: 4px; border-radius: 2px; }
+.cm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.cm div { border-radius: 6px; padding: 10px 8px; }
+.cm small { display: block; font-size: 11.5px; opacity: .85; }
+.cm b { font-family: var(--display); font-size: 26px; font-weight: 700; }
+.saklar { display: inline-flex; gap: 4px; padding: 4px; border-radius: 22px; background: #DCE4DF; }
+.saklar button { border: 0; background: none; padding: 8px 14px; border-radius: 18px; font: 500 14px var(--teks); color: var(--tinta); cursor: pointer; }
+.saklar button[aria-pressed="true"] { background: var(--lobi); color: var(--linen); }
+.seg { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) 56px; gap: 12px; align-items: center; font-size: 14.5px; }
+.seg .trek { height: 18px; background: #E1E8E3; border-radius: 4px; position: relative; }
+.seg .trek i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; width: 0; transition: width .6s cubic-bezier(.2,.9,.3,1); }
+.seg .trek b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--lobi); }
+.err-kartu { background: var(--linen-2); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+select.pilih { height: 40px; border-radius: 20px; border: 1.5px solid var(--lobi); background: var(--linen-2); padding: 0 12px; font: 500 14px var(--teks); color: var(--tinta); }
+input[type=range] { accent-color: var(--lobi); width: 100%; }
+@media (prefers-reduced-motion: reduce) { .seg .trek i { transition: none; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="wadah" style="display:flex;flex-direction:column;gap:40px">
+  <div class="judul-audit">
+    <h1>Laporan night audit</h1>
+    <p class="sub" id="ringkas" style="margin:0;max-width:460px">Memuat hasil evaluasi…</p>
+  </div>
+
+  <section aria-labelledby="h-banding">
+    <h2 id="h-banding">Perbandingan model</h2>
+    <p class="sub">Ambang 0,5. Angka tebal adalah yang terbaik di kolomnya. Recall batal = bagian booking batal yang berhasil ditandai.</p>
+    <div class="gulir-x"><table class="tabel" id="tabel"></table></div>
+  </section>
+
+  <div class="baris">
+    <section style="flex:1 1 480px" aria-labelledby="h-roc"><h2 id="h-roc">Kurva ROC</h2><p class="sub">Makin dekat ke pojok kiri atas, makin baik. Garis putus-putus = tebakan acak.</p><div class="legenda-g" data-leg></div><div class="grafik" id="g-roc"></div></section>
+    <section style="flex:1 1 480px" aria-labelledby="h-pr"><h2 id="h-pr">Kurva precision-recall</h2><p class="sub">Lebih jujur untuk kelas batal (41% data test). Garis putus-putus = proporsi batal.</p><div class="legenda-g" data-leg></div><div class="grafik" id="g-pr"></div></section>
+  </div>
+
+  <div class="baris">
+    <section style="flex:1.4 1 560px" aria-labelledby="h-cm"><h2 id="h-cm">Confusion matrix</h2><p class="sub">Baris = kenyataan, kolom = tebakan model, ambang 0,5.</p><div class="baris" id="cm" style="gap:14px"></div></section>
+    <section style="flex:1 1 380px;display:flex;flex-direction:column;gap:12px" aria-labelledby="h-bukti"><h2 id="h-bukti">Dua bukti kejujuran model</h2><div id="bukti" style="display:flex;flex-direction:column;gap:12px"></div></section>
+  </div>
+
+  <section class="kartu-putih" aria-labelledby="h-seg">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div><h2 id="h-seg">Error analysis: di mana model salah</h2><p class="sub" id="seg-sub"></p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="saklar" id="seg-model" role="group" aria-label="Model"></div>
+        <div class="saklar" id="seg-metrik" role="group" aria-label="Jenis kesalahan">
+          <button data-m="fn_rate" aria-pressed="true">Batal terlewat</button><button data-m="fp_rate" aria-pressed="false">Salah tandai</button><button data-m="error_rate" aria-pressed="false">Semua salah</button>
+        </div>
+        <label class="sr" for="seg-kolom">Kelompok</label>
+        <select class="pilih" id="seg-kolom"><option value="">Segmen paling bermasalah</option></select>
+      </div>
+    </div>
+    <div class="baris" style="margin-top:8px">
+      <div id="seg" style="flex:1.4 1 520px;display:flex;flex-direction:column;gap:9px"></div>
+      <div style="flex:1 1 320px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:10px">
+        <h3 style="font-size:24px">Kenapa salah di situ</h3>
+        <p style="margin:0"><b>Booking mendadak (0–30 hari) dan segmen Direct/Corporate.</b> Di kelompok ini pembatalan jarang (11–31%), jadi model condong menebak "datang". Fitur yang ada saat booking tidak menangkap alasan batal mendadak.</p>
+        <p style="margin:0"><b>Tamu Portugal paling sering salah ditandai.</b> Tamu PRT di data ini memang sering batal (62%), sehingga model menggeneralisasi berlebihan.</p>
+        <p style="margin:0"><b>Non Refund dan Groups hampir tidak pernah salah.</b> Hampir semua booking Non Refund di dataset ini berakhir batal: kekhasan data, bukan kepintaran model.</p>
+        <p style="margin:0" id="overlap"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-err">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+      <div><h2 id="h-err">Kesalahan paling yakin (FFNN)</h2><p class="sub">Booking yang ditebak dengan sangat yakin tapi meleset, beserta tiga faktor SHAP terbesarnya.</p></div>
+      <div class="saklar" id="err-jenis" role="group" aria-label="Jenis kesalahan"><button data-j="FP" aria-pressed="true">Ditebak batal, ternyata datang</button><button data-j="FN" aria-pressed="false">Ditebak datang, ternyata batal</button></div>
+    </div>
+    <div id="err" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
+  </section>
+
+  <section class="kartu-putih" aria-labelledby="h-biaya">
+    <h2 id="h-biaya">Ambang berbasis biaya</h2>
+    <p class="sub">Berapa kali lebih mahal satu kamar kosong tak terduga (batal terlewat) dibanding satu tindakan sia-sia (deposit atau telepon ke tamu yang sebenarnya datang)? Geser untuk melihat ambang terbaik.</p>
+    <div class="baris" style="align-items:center">
+      <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px">
+        <label for="rasio" style="font-weight:600">Kamar kosong = <span id="rasio-n">3</span>× tindakan sia-sia</label>
+        <input type="range" id="rasio" min="1" max="10" step="0.5" value="3">
+        <div id="biaya-hasil" style="display:flex;flex-direction:column;gap:8px;font-size:15px"></div>
+      </div>
+      <div style="flex:1.6 1 480px"><div class="legenda-g" data-leg></div><div class="grafik" id="g-biaya"></div></div>
+    </div>
+  </section>
+
+  <div class="baris">
+    <section style="flex:1 1 480px" aria-labelledby="h-shapg"><h2 id="h-shapg">Faktor paling berpengaruh</h2><p class="sub">FFNN: rata-rata |SHAP| pada 150 booking test, dalam poin peluang.</p><div id="shapg" style="display:flex;flex-direction:column;gap:8px"></div></section>
+    <section style="flex:1 1 480px" aria-labelledby="h-kal"><h2 id="h-kal">Kalibrasi</h2><p class="sub">Apakah "70% batal" memang batal sekitar 70% kali? Garis putus-putus = kalibrasi sempurna.</p><div class="legenda-g" data-leg></div><div class="grafik" id="g-kal"></div></section>
+  </div>
+
+  <section aria-labelledby="h-train"><h2 id="h-train">Kurva training</h2><p class="sub">Loss per epoch. Training berhenti otomatis saat loss validasi tidak membaik (early stopping), bobot terbaik yang dipakai.</p>
+    <div class="baris"><div style="flex:1 1 420px"><div class="legenda-g" id="leg-ffnn"></div><div class="grafik" id="g-tffnn"></div></div><div style="flex:1 1 420px"><div class="legenda-g" id="leg-tab"></div><div class="grafik" id="g-ttab"></div></div></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/evaluasi.js') }}"></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Kamar tidak ditemukan{% endblock %}
+{% block content %}
+<div class="wadah" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:18px">
+  <div class="angka" style="font-size:160px;color:var(--kuningan)">404</div>
+  <h1 style="font-size:48px">Kamar ini tidak ada di hotel kami.</h1>
+  <p class="ket" style="font-size:17px;max-width:46ch">Alamat yang dibuka tidak cocok dengan halaman mana pun. Kembali ke lobi atau langsung ke meja resepsionis.</p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="btn btn-emas" href="/">Ke lobi</a><a class="btn btn-garis" href="/prediksi">Ke halaman prediksi</a></div>
+</div>
+{% endblock %}

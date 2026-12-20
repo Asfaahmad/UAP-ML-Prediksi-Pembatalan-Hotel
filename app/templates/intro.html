@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Malam ini, kamar mana yang akan kosong?{% endblock %}
+{% block head %}
+<style>
+.intro { min-height: 100vh; display: flex; align-items: center; background: radial-gradient(120% 90% at 72% 0%, #163A37 0%, #0A1D1C 62%); overflow: hidden; }
+.intro .isi { max-width: 1280px; margin: 0 auto; padding: 40px 32px; display: flex; gap: 56px; align-items: center; width: 100%; }
+.intro .kiri { flex: 0 1 470px; display: flex; flex-direction: column; gap: 22px; }
+.intro h1 { font-size: clamp(44px, 6vw, 72px); font-weight: 800; line-height: .97; }
+.intro p { margin: 0; font-size: 17px; line-height: 1.6; color: #C3D1CC; max-width: 44ch; }
+.merek { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--kuningan); display: flex; align-items: center; gap: 10px; }
+.legenda { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: #C3D1CC; }
+.legenda span { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 12px; height: 14px; border-radius: 2px; display: inline-block; }
+.gedung-wrap { flex: 1 1 520px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.neon { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 3.4vw, 46px); letter-spacing: .12em; color: #F6E2A8; text-shadow: 0 0 12px var(--kuningan), 0 0 30px var(--kuningan); margin-bottom: 12px; animation: neon 1.6s steps(1) .2s both; }
+.gedung { width: min(560px, 100%); background: #0F2725; border-radius: 6px 6px 0 0; padding: 26px 28px 0; box-shadow: 0 0 0 2px #1C3E3B; position: relative; overflow: hidden; }
+.jendela-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 9px 7px; position: relative; }
+.jendela { aspect-ratio: 3 / 4; border-radius: 3px; background: #F2CF7A; box-shadow: 0 0 10px rgba(242, 207, 122, .35); position: relative; border: 0; padding: 0; cursor: pointer; animation: nyala .5s ease-out both; }
+.jendela i { position: absolute; inset: 0; border-radius: 3px; animation: warnai .35s ease-out both; }
+.jendela.hi i { animation: warnai .35s ease-out both, kedip 2.4s ease-in-out 5.2s infinite; }
+.jendela:hover, .jendela:focus-visible { transform: scale(1.25); z-index: 2; }
+.sinar { position: absolute; left: -30px; right: -30px; top: 0; height: 44px; background: linear-gradient(transparent, rgba(110, 230, 200, .55) 50%, transparent); mix-blend-mode: screen; pointer-events: none; opacity: 0; animation: pindai 2.6s cubic-bezier(.45, 0, .55, 1) 1.9s both; }
+.pintu-masuk { height: 84px; margin-top: 22px; display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
+.pintu-masuk div { width: 64px; height: 76px; border-radius: 32px 32px 0 0; background: #F2CF7A; box-shadow: 0 0 24px rgba(242, 207, 122, .5); }
+.trotoar { width: min(680px, 110%); height: 10px; background: #1C3E3B; border-radius: 2px; }
+.tip { position: fixed; z-index: 5; pointer-events: none; background: var(--linen); color: var(--tinta); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; transition: opacity .15s; max-width: 240px; }
+.tip.ada { opacity: 1; }
+@keyframes nyala { from { background: #132E2C; box-shadow: none; } }
+@keyframes warnai { from { opacity: 0; } }
+@keyframes kedip { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes pindai { from { transform: translateY(-44px); opacity: 1; } 90% { opacity: 1; } to { transform: translateY(var(--tinggi-gedung, 470px)); opacity: 0; } }
+@keyframes neon { 0%, 8%, 12%, 40% { opacity: .15; } 10%, 14%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .jendela, .jendela i, .jendela.hi i, .neon { animation: none; } .sinar { display: none; } }
+@media (max-width: 900px) { .intro .isi { flex-direction: column-reverse; gap: 28px; padding: 28px 16px; } .intro .kiri { flex-basis: auto; } .jendela-grid { gap: 6px 5px; } .gedung { padding: 18px 16px 0; } }
+</style>
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<section class="intro">
+  <div class="isi">
+    <div class="kiri">
+      <span class="merek"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="9" cy="14" r="6"/><path d="M15 14h11M22 14v5M26 14v4"/></svg>StayGuard</span>
+      <h1>Malam ini, kamar mana yang akan kosong?</h1>
+      <p>Setiap jendela adalah satu booking asli dari data test 2017. Sinar pemindai membaca tiap lantai, lalu jendela diberi warna sesuai peluang batal menurut FFNN. Arahkan kursor ke jendela untuk melihat bookingnya.</p>
+      <div style="display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
+        <div><div class="angka" id="hitung" style="font-size:76px;color:var(--tinggi)">0</div><div class="ket" id="hitung-ket">dari 168 kamar berisiko tinggi kosong</div></div>
+        <div class="legenda" id="legenda">
+          <span><i style="background:#F2CF7A"></i>rendah, di bawah 30%</span>
+          <span><i style="background:#E89A3C"></i>sedang, 30–60%</span>
+          <span><i style="background:#EF5F4C"></i>tinggi, di atas 60%</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="/model" class="btn btn-emas">Masuk</a>
+        <a href="/prediksi" class="btn btn-garis">Lewati intro</a>
+      </div>
+    </div>
+    <div class="gedung-wrap" aria-label="Fasad hotel: 168 booking sebagai jendela">
+      <div class="neon" aria-hidden="true">STAYGUARD</div>
+      <div class="gedung">
+        <div class="jendela-grid" id="grid"></div>
+        <div class="pintu-masuk" aria-hidden="true"><div></div><div></div></div>
+      </div>
+      <div class="trotoar" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="tip" id="tip" role="status"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/intro.js') }}"></script>{% endblock %}
