@@ -1,73 +1,162 @@
-# StayGuard — Prediksi Risiko Pembatalan Reservasi Hotel
+---
+title: StayGuard
+emoji: 🏨
+colorFrom: green
+colorTo: yellow
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Prediksi risiko pembatalan reservasi hotel dengan SHAP
+---
+
+# StayGuard: Prediksi Risiko Pembatalan Reservasi Hotel
 
 > **Prediksi Risiko Pembatalan Reservasi Hotel untuk Mengurangi Kerugian Pendapatan Menggunakan Feedforward Neural Network dan TabNet Berbasis Web dengan Penjelasan SHAP**
 
-Ujian Akhir Praktikum (UAP) Machine Learning — Laboratorium Informatika, Universitas Muhammadiyah Malang
+Ujian Akhir Praktikum (UAP) Machine Learning, Laboratorium Informatika, Universitas Muhammadiyah Malang
 
 | | |
 |---|---|
 | Nama | Asfa Ahmad |
 | NIM | 202310370311203 |
 | Tema | Travel |
-| Jenis Data | Tabular |
+| Jenis data | Tabular (119.390 baris, 32 kolom) |
+| Live demo | **[LINK_LIVE_DEMO]** |
 
 ---
 
 ## 1. Deskripsi Proyek
 
-### Latar Belakang
-Pembatalan reservasi membuat kamar hotel kosong di saat-saat terakhir dan pendapatan hilang. Hotel jarang tahu lebih awal booking mana yang berisiko batal, sehingga tidak bisa mengambil tindakan pencegahan seperti meminta deposit, mengirim pengingat, atau menerapkan overbooking yang terukur.
+### Latar belakang
+Pembatalan reservasi membuat kamar kosong di saat terakhir dan pendapatan hilang. Hotel jarang tahu lebih awal booking mana yang berisiko batal, sehingga tidak sempat mengambil tindakan pencegahan seperti meminta deposit, mengirim pengingat, atau menghitung overbooking yang terukur.
 
 ### Tujuan
-1. Membangun model deep learning yang memprediksi peluang sebuah booking dibatalkan.
-2. Membandingkan dua model deep learning: **Feedforward Neural Network (FFNN)** dan **TabNet**, dengan XGBoost sebagai baseline.
-3. Menerapkan **error analysis** untuk mengetahui di mana dan mengapa model salah.
-4. Menjelaskan setiap prediksi dengan **SHAP** dan menyajikannya dalam aplikasi web.
+1. Memprediksi peluang sebuah booking dibatalkan **saat booking dibuat**, hanya dengan informasi yang tersedia saat itu.
+2. Membandingkan dua model deep learning, **Feedforward Neural Network (FFNN)** dan **TabNet**, dengan **XGBoost** sebagai baseline.
+3. Menerapkan **error analysis**: di mana dan kenapa model salah.
+4. Menjelaskan setiap prediksi dengan **SHAP** dan menyajikannya di aplikasi web, lengkap dengan saran tindakan.
+
+### Dataset
+**Hotel Booking Demand**: Antonio, N., de Almeida, A., & Nunes, L. (2019). *Hotel booking demand datasets*. Data in Brief, 22, 41–49. Diunduh dari Kaggle: [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand). Isinya booking sebuah resort dan sebuah hotel kota di Portugal, kedatangan Juli 2015 sampai Agustus 2017. 37% booking berakhir batal. Tidak ada augmentasi data.
+
+**Kolom yang sengaja dibuang** (bocor atau baru diketahui setelah booking dibuat): `reservation_status`, `reservation_status_date`, `assigned_room_type`, `booking_changes`, `days_in_waiting_list`. Bukti kebocorannya: dengan kolom-kolom itu ROC-AUC XGBoost menjadi **1,000**, tanpa kolom itu **0,915** (split acak).
+
+**Split berbasis waktu**: train Jul 2015–Des 2016 (78.589), validasi Jan–Apr 2017 (18.442), test Mei–Agt 2017 (22.177). Split acak memberi ROC-AUC 0,943, sedangkan split waktu 0,878. Split waktu lebih jujur karena meniru pemakaian nyata: model memprediksi booking di masa depan.
 
 ## 2. Langkah Instalasi
 
 ```bash
 git clone https://github.com/Asfaahmad/UAP-ML-Prediksi-Pembatalan-Hotel.git
 cd UAP-ML-Prediksi-Pembatalan-Hotel
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
 ```
 
-Unduh dataset (lihat [`data/README.md`](data/README.md)), lalu jalankan web:
-
+**Dengan PDM (disarankan, Python 3.11–3.13):**
 ```bash
-cd app
-python app.py
+pdm install
+PORT=5001 pdm run python app/app.py
 ```
 
-Buka `http://localhost:5000`.
+**Dengan pip:**
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+PORT=5001 python app/app.py
+```
+
+Buka `http://localhost:5001`. Port 5001 dipakai karena port 5000 di macOS dipakai AirPlay.
+
+**Training ulang** (Google Colab, GPU T4): buka `notebooks/01_data_dan_training.ipynb` di Colab lalu *Run all*. Notebook meng-clone repo ini, mengunduh dataset, melatih ketiga model dengan Optuna (30 trial per model), dan menyimpan artefak ke `models/`. `notebooks/02_evaluasi_dan_error_analysis.ipynb` membuat evaluasi, error analysis, dan `models/evaluation.json`.
+
+**Cek kode dan kesamaan web dengan notebook:**
+```bash
+pdm run pytest                       # 41 tes
+pdm run python scripts/check_parity.py
+```
+`check_parity.py` memprediksi ulang 20 booking test lewat jalur yang dipakai web dan membandingkannya dengan angka dari Colab (selisih maksimum saat ini 9,2 × 10⁻⁷).
 
 ## 3. Deskripsi Model
-_Akan diisi setelah eksperimen._
 
-- **FFNN**: —
-- **TabNet**: —
-- **Baseline XGBoost**: —
+Semua model menerima **29 fitur**: 18 numerik (lead time, lama inap, jumlah tamu, harga per malam, riwayat, dll., beberapa di-log lalu distandardisasi) dan 11 kategori (hotel, negara, agen, segmen pasar, deposit, musim, dll.). Preprocessing tersimpan di `models/preprocess.json` dan dipakai sama persis di Colab dan web (paket `stayguard/`).
+
+| Model | Arsitektur | Hyperparameter terbaik (Optuna, 30 trial) |
+|---|---|---|
+| **XGBoost** (baseline) | Gradient boosting pohon keputusan, input one-hot (118 kolom), early stopping | max_depth 5, learning rate 0,059, 500 pohon, subsample 0,78 |
+| **FFNN** | Embedding per kolom kategori + fitur numerik → Linear → BatchNorm → ReLU → Dropout (2 lapis: 128, 64) → 1 neuron sigmoid. BCE + AdamW, early stopping | lr 1,4 × 10⁻⁴, dropout 0,22, batch 512 |
+| **TabNet** | Feature transformer + attentive transformer (sparsemax), Ghost BatchNorm, embedding kategori; mask attention menjadi penjelasan bawaan | n_d = n_a = 32, 6 decision step, γ 1,21, lr 0,0069 |
 
 ## 4. Hasil dan Analisis
-_Akan diisi setelah eksperimen: tabel metrik, confusion matrix, kurva ROC, dan error analysis._
 
-## 5. Link Live Demo
-_Akan diisi setelah deploy._
+### Perbandingan di data test (Mei–Agustus 2017, ambang 0,5)
 
----
+| Model | ROC-AUC | PR-AUC | F1 batal | Recall batal | Precision | Akurasi | Brier ↓ | Parameter | Ukuran | Waktu/booking |
+|---|---|---|---|---|---|---|---|---|---|---|
+| XGBoost | 0,879 | 0,834 | 0,695 | 0,606 | 0,815 | 0,784 | 0,148 | 19.604 simpul | 1.274 KB | 27 ms |
+| **FFNN** | 0,878 | 0,836 | **0,702** | **0,623** | 0,803 | **0,785** | 0,145 | 18.559 | 82 KB | 18 ms |
+| TabNet | 0,877 | 0,830 | 0,685 | 0,593 | 0,810 | 0,779 | 0,145 | 145.885 | 576 KB | 33 ms |
+| Ensemble (rata-rata) | **0,883** | **0,837** | 0,696 | 0,606 | **0,817** | 0,785 | **0,143** | | | |
+
+![Perbandingan model](reports/figures/perbandingan_model.png)
+![ROC dan PR](reports/figures/roc_pr.png)
+![Confusion matrix](reports/figures/confusion_matrix.png)
+
+**Pembahasan.** Ketiga model hampir sama kuat (ROC-AUC 0,877–0,879). FFNN memberi F1 dan recall kelas batal tertinggi dengan ukuran file terkecil (82 KB) dan prediksi tercepat. TabNet memakai parameter terbanyak tanpa keuntungan akurasi; untuk data tabular berukuran sedang, model yang lebih sederhana sudah cukup. Ensemble sedikit menaikkan ROC-AUC (0,883), tapi tidak dipakai di web karena selisihnya kecil dibanding biaya menjalankan tiga model.
+
+### Error analysis
+
+![Error per segmen](reports/figures/error_segmen.png)
+
+- **Kesalahan ketiga model sebagian besar sama.** 87% booking yang salah ditebak FFNN juga salah ditebak dua model lain. Yang sulit adalah datanya, bukan arsitekturnya: alasan pribadi atau perubahan rencana tidak tercatat saat booking dibuat.
+- **Pembatalan paling sering terlewat** di segmen *Direct* (93%), lead time 0–7 hari (87%) dan 8–30 hari (76%), segmen *Corporate* (63%), serta tamu dari IRL, ESP, USA, dan GBR (±58–60%). Di kelompok ini pembatalan jarang (11–35%), sehingga model condong menebak "datang".
+- **Salah tandai paling sering** pada tamu Portugal (FP rate 18%). Tamu PRT di data ini memang sering batal (62%), jadi model menggeneralisasi berlebihan. SHAP pada kesalahan paling yakin didominasi *negara = PRT* dan *agen = 9*.
+- **Hampir sempurna** pada deposit *Non Refund* (0% salah) dan segmen *Groups*. Di dataset ini 99,95% booking Non Refund berakhir batal, jadi ini kekhasan data, bukan kepintaran model.
+
+### Penjelasan (SHAP) dan kalibrasi
+
+![SHAP global](reports/figures/shap_global.png)
+
+SHAP global FFNN menempatkan negara asal, jumlah permintaan khusus, agen, jenis deposit, dan lead time sebagai faktor terbesar. Mask TabNet menekankan agen, lead time, dan harga per tamu: dua model berbeda sepakat pada faktor utamanya. Di web, setiap prediksi dijelaskan dengan `shap.PermutationExplainer` di ruang fitur asli, sehingga faktornya terbaca manusia ("Jarak pesan ke kedatangan = 167 hari: +8 poin").
+
+![Kalibrasi](reports/figures/kalibrasi.png)
+
+### Ambang berbasis biaya
+
+![Ambang biaya](reports/figures/ambang_biaya.png)
+
+Jika satu kamar kosong tak terduga dianggap 3× lebih mahal daripada satu tindakan sia-sia, ambang terbaik turun ke 0,11–0,16. Recall naik ke ±0,94–0,96 dan total biaya turun 37–45% dibanding ambang 0,5. Rasio biaya bisa digeser langsung di halaman Evaluasi.
+
+**Saran perbaikan:** fitur riwayat per tamu, ambang atau model terpisah untuk booking mendadak dan segmen Direct, serta kalibrasi peluang sebelum dipakai menghitung overbooking.
+
+## 5. Aplikasi Web
+
+Flask + HTML/CSS/JavaScript tanpa framework, dengan tema "meja resepsionis hotel":
+
+| Halaman | Isi |
+|---|---|
+| **Lobi (intro)** | Fasad hotel beranimasi: 168 jendela = 168 booking test asli, disinari pemindai lalu diwarnai menurut peluang batal FFNN |
+| **Rak kunci (model)** | Pilih XGBoost, FFNN, atau TabNet dari rak kunci kamar (klik, panah keyboard, usap di HP, Enter); kartu identitas model |
+| **Meja resepsionis (prediksi)** | Kartu registrasi interaktif, meteran jarum peluang batal, saran tindakan, faktor SHAP, grafik what-if, contoh booking asli, demo otomatis |
+| **Night audit (evaluasi)** | Tabel perbandingan, ROC/PR, confusion matrix, error analysis per segmen, kesalahan paling yakin + SHAP, penggeser ambang biaya, kalibrasi, kurva training |
+| **Arsip data** | Sumber dataset, kolom yang dibuang dan alasannya, pembagian data |
+
+Pindah halaman memakai transisi pintu lift; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
+
+**API:** `GET /api/models`, `GET /api/form`, `GET /api/contoh`, `GET /api/fasad`, `GET /api/evaluation`, `POST /api/predict`, `POST /api/explain`, `POST /api/whatif`. Input yang tidak valid dibalas 422 beserta pesan per field.
+
+## 6. Link Live Demo
+
+**[LINK_LIVE_DEMO]** (Hugging Face Spaces, Docker). Server gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo.
 
 ## Struktur Repo
 
 ```
-├── app/              # Aplikasi web (Flask + HTML/CSS/JS)
-├── data/             # Petunjuk unduh dataset
-├── models/           # Model dan preprocessing tersimpan
-├── notebooks/        # Notebook eksperimen
-├── reports/figures/  # Grafik hasil evaluasi
-└── requirements.txt
+├── app/                 # Flask: app.py, templates/, static/ (css, js)
+├── stayguard/           # paket inti: fitur, preprocessing, model, SHAP, skema form, metrik, training
+├── models/              # artefak hasil Colab: bobot model, preprocess.json, metrics.json, evaluation.json
+├── notebooks/           # 01 data & training (Colab), 02 evaluasi & error analysis
+├── reports/figures/     # grafik hasil
+├── scripts/             # check_parity.py
+├── tests/               # pytest
+├── Dockerfile           # image Hugging Face Spaces
+└── pyproject.toml, requirements.txt
 ```
-
-## Sumber Dataset
-Antonio, N., de Almeida, A., & Nunes, L. (2019). Hotel booking demand datasets. *Data in Brief*, 22, 41–49. Diunduh dari [Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand).

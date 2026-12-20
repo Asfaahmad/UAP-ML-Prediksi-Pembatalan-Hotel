@@ -1,0 +1,9 @@
+.git
+.superpowers
+data
+notebooks
+reports
+docs
+tests/*.py
+**/__pycache__
+.venv
