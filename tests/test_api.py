@@ -18,7 +18,11 @@ CONTOH = {
 @pytest.fixture(scope="module")
 def client(trained):  # noqa: F811
     models_dir, rows, _ = trained
-    pd.read_csv(FIXTURE).head(40).to_parquet(models_dir / "shap_background.parquet")
+    raw = pd.read_csv(FIXTURE)
+    raw.head(40).to_parquet(models_dir / "shap_background.parquet")
+    import json
+    rows = json.loads(raw.head(8).drop(columns=["is_canceled"]).to_json(orient="records"))
+    (models_dir / "check_predictions.json").write_text(json.dumps([{"booking": r, "label": 0} for r in rows]))
     from app.app import create_app
     app = create_app(models_dir)
     app.testing = True
@@ -104,3 +108,19 @@ def test_models_and_form(client):
     assert {m["key"] for m in client.get("/api/models").get_json()} == {"xgb", "ffnn", "tabnet"}
     names = {f["nama"] for f in client.get("/api/form").get_json()}
     assert set(CONTOH) <= names
+
+
+def test_contoh_in_form_format(client):
+    j = client.get("/api/contoh").get_json()
+    assert len(j) >= 5
+    first = j[0]
+    assert set(CONTOH) <= set(first["booking"])
+    r = client.post("/api/predict", json={"model": "xgb", "booking": first["booking"]})
+    assert r.status_code == 200
+
+
+def test_fasad_168_rooms(client):
+    j = client.get("/api/fasad").get_json()
+    assert len(j["kamar"]) == 168
+    assert all(0 <= k["p"] <= 100 for k in j["kamar"])
+    assert j["tinggi"] == sum(k["p"] > 60 for k in j["kamar"])

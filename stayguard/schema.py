@@ -103,3 +103,27 @@ def validate_booking(data: dict, fields: list[dict]) -> tuple[pd.DataFrame | Non
               "required_car_parking_spaces", "total_of_special_requests"):
         row[c] = int(row[c])
     return pd.DataFrame([row]), {}
+
+
+def raw_to_form(r: dict) -> dict:
+    """Booking mentah (baris dataset) -> isian form, kebalikan dari validate_booking."""
+    def isnan(v):
+        return v is None or (isinstance(v, float) and np.isnan(v))
+
+    bulan = MONTH_NAMES.index(r["arrival_date_month"]) + 1
+    tgl = dt.date(int(r["arrival_date_year"]), bulan, 1)
+    hari = min(int(r["arrival_date_day_of_month"]),
+               (dt.date(tgl.year + (bulan == 12), bulan % 12 + 1, 1) - dt.timedelta(days=1)).day)
+    keep = ["hotel", "lead_time", "stays_in_weekend_nights", "stays_in_week_nights", "adults", "children",
+            "babies", "meal", "market_segment", "distribution_channel", "is_repeated_guest",
+            "previous_cancellations", "previous_bookings_not_canceled", "reserved_room_type",
+            "deposit_type", "customer_type", "adr", "required_car_parking_spaces", "total_of_special_requests"]
+    form = {k: (0 if isnan(r.get(k)) else r[k]) for k in keep}
+    for k, v in form.items():
+        if isinstance(v, (np.integer, np.floating)):
+            form[k] = v.item()
+    form["tanggal_kedatangan"] = tgl.replace(day=hari).isoformat()
+    form["country"] = "Lainnya" if isnan(r.get("country")) else str(r["country"])
+    form["agent"] = "0" if isnan(r.get("agent")) else str(int(r["agent"]))
+    form["ada_perusahaan"] = 0 if isnan(r.get("company")) else 1
+    return form

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from stayguard.explain import explain_row  # noqa: E402
 from stayguard.models import load_predictors  # noqa: E402
-from stayguard.schema import form_fields, validate_booking  # noqa: E402
+from stayguard.schema import form_fields, raw_to_form, validate_booking  # noqa: E402
 
 BATAS = (0.30, 0.60)
 SARAN = {
@@ -42,7 +42,17 @@ def create_app(models_dir: str | Path = ROOT / "models") -> Flask:
     ev_path = models_dir / "evaluation.json"
     evaluation = json.loads(ev_path.read_text()) if ev_path.exists() else {}
     cek_path = models_dir / "check_predictions.json"
-    contoh = json.loads(cek_path.read_text()) if cek_path.exists() else []
+    contoh = [{"booking": raw_to_form(c["booking"]), "label": c["label"]}
+              for c in (json.loads(cek_path.read_text()) if cek_path.exists() else [])]
+    test_path = models_dir / "test_raw.parquet"
+    fasad_src = (pd.read_parquet(test_path) if test_path.exists() else pd.read_csv(ROOT / "tests/fixtures/sample.csv"))
+    fasad_src = fasad_src.sample(168, random_state=7, replace=len(fasad_src) < 168)
+    fasad_p = preds["ffnn"].predict_proba(fasad_src)
+    fasad = {"kamar": [{"p": int(round(float(q) * 100)), "hotel": h, "negara": str(n), "batal": int(b)}
+                       for q, h, n, b in zip(fasad_p, fasad_src["hotel"], fasad_src["country"], fasad_src["is_canceled"])]}
+    fasad["tinggi"] = sum(k["p"] > 60 for k in fasad["kamar"])
+    fasad["sedang"] = sum(30 <= k["p"] <= 60 for k in fasad["kamar"])
+    fasad["rendah"] = sum(k["p"] < 30 for k in fasad["kamar"])
 
     def body():
         data = request.get_json(silent=True) or {}
@@ -78,6 +88,10 @@ def create_app(models_dir: str | Path = ROOT / "models") -> Flask:
     @app.get("/api/contoh")
     def contoh_booking():
         return jsonify(contoh)
+
+    @app.get("/api/fasad")
+    def fasad_api():
+        return jsonify(fasad)
 
     @app.get("/api/evaluation")
     def eval_():
