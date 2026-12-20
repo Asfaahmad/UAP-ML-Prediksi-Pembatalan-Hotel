@@ -1,0 +1,27 @@
+[project]
+name = "stayguard"
+version = "0.1.0"
+description = "Prediksi risiko pembatalan reservasi hotel (FFNN, TabNet, XGBoost) dengan penjelasan SHAP"
+authors = [{ name = "Asfa Ahmad", email = "asfaahmad007@gmail.com" }]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scikit-learn>=1.5",
+    "torch>=2.3",
+    "pytorch-tabnet>=4.1",
+    "xgboost>=2.1",
+    "shap>=0.46",
+    "flask>=3.0",
+    "gunicorn>=22",
+    "pyarrow>=16",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "optuna>=4", "matplotlib>=3.8"]
+
+[tool.pdm]
+distribution = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
