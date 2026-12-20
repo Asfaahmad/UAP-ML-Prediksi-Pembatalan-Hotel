@@ -15,7 +15,13 @@
   // ---------- penyimpanan ringan per pengunjung ----------
   SG.simpan = (k, v) => { try { localStorage.setItem('sg_' + k, v); } catch (e) { /* abaikan */ } };
   SG.ambil = (k, d) => { try { return localStorage.getItem('sg_' + k) ?? d; } catch (e) { return d; } };
-  SG.model = () => new URLSearchParams(location.search).get('model') || SG.ambil('model', 'ffnn');
+  const KUNCI = ['xgb', 'ffnn', 'tabnet'];
+  SG.model = () => {
+    const q = new URLSearchParams(location.search).get('model');
+    if (KUNCI.includes(q)) return q;
+    const s = SG.ambil('model', 'ffnn');
+    return KUNCI.includes(s) ? s : 'ffnn';
+  };
 
   SG.json = async (url, body) => {
     const r = await fetch(url, body === undefined ? {} : {
