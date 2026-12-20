@@ -126,9 +126,17 @@ class TabNetPredictor(_Base):
         self.model = TabNetClassifier()
         self.model.load_model(str(self.dir / self.file))
         self.model.network.eval()
+        # Ghost BatchNorm memecah batch per virtual_batch_size; di mode eval statistiknya
+        # tetap (running mean/var), jadi potongan besar memberi hasil sama dan jauh lebih cepat.
+        for m in self.model.network.modules():
+            if hasattr(m, "virtual_batch_size"):
+                m.virtual_batch_size = 1 << 20
 
     def _proba(self, feats):
-        return self.model.predict_proba(tabnet_matrix(self.pre, feats))[:, 1]
+        x = torch.from_numpy(tabnet_matrix(self.pre, feats)).to(self.model.device)
+        with torch.no_grad():
+            logits, _ = self.model.network(x)
+        return torch.softmax(logits, dim=1)[:, 1].cpu().numpy()
 
     def n_params(self):
         return sum(p.numel() for p in self.model.network.parameters())
