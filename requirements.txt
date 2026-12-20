@@ -9,3 +9,4 @@ shap>=0.46
 flask>=3.0
 gunicorn>=22
 pyarrow>=16
+streamlit>=1.40

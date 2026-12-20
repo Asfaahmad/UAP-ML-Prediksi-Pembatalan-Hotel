@@ -1,14 +1,3 @@
----
-title: StayGuard
-emoji: 🏨
-colorFrom: green
-colorTo: yellow
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Prediksi risiko pembatalan reservasi hotel dengan SHAP
----
-
 # StayGuard: Prediksi Risiko Pembatalan Reservasi Hotel
 
 > **Prediksi Risiko Pembatalan Reservasi Hotel untuk Mengurangi Kerugian Pendapatan Menggunakan Feedforward Neural Network dan TabNet Berbasis Web dengan Penjelasan SHAP**
@@ -66,11 +55,18 @@ PORT=5001 python app/app.py
 
 Buka `http://localhost:5001`. Port 5001 dipakai karena port 5000 di macOS dipakai AirPlay.
 
+**Versi Streamlit** (dipakai untuk live demo di Streamlit Community Cloud):
+```bash
+pdm run python scripts/build_streamlit_component.py   # ekspor halaman Flask ke streamlit_component/
+pdm run streamlit run streamlit_app.py
+```
+Tampilan dan perhitungannya sama dengan versi Flask: halaman yang sama diekspor menjadi komponen Streamlit, dan panggilan API dijawab oleh `stayguard/service.py`, kode yang juga dipakai Flask. Jalankan ulang skrip ekspor setiap kali template, CSS/JS, atau model berubah.
+
 **Training ulang** (Google Colab, GPU T4): buka `notebooks/01_data_dan_training.ipynb` di Colab lalu *Run all*. Notebook meng-clone repo ini, mengunduh dataset, melatih ketiga model dengan Optuna (30 trial per model), dan menyimpan artefak ke `models/`. `notebooks/02_evaluasi_dan_error_analysis.ipynb` membuat evaluasi, error analysis, dan `models/evaluation.json`.
 
 **Cek kode dan kesamaan web dengan notebook:**
 ```bash
-pdm run pytest                       # 41 tes
+pdm run pytest                       # 43 tes
 pdm run python scripts/check_parity.py
 ```
 `check_parity.py` memprediksi ulang 20 booking test lewat jalur yang dipakai web dan membandingkannya dengan angka dari Colab (selisih maksimum saat ini 9,2 × 10⁻⁷).
@@ -145,18 +141,20 @@ Pindah halaman memakai transisi pintu lift; Esc kembali ke lobi. Semua animasi m
 
 ## 6. Link Live Demo
 
-**[LINK_LIVE_DEMO]** (Hugging Face Spaces, Docker). Server gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo.
+**[LINK_LIVE_DEMO]** (Streamlit Community Cloud, Python 3.12). Aplikasi gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo lalu klik tombol untuk membangunkannya.
 
 ## Struktur Repo
 
 ```
 ├── app/                 # Flask: app.py, templates/, static/ (css, js)
-├── stayguard/           # paket inti: fitur, preprocessing, model, SHAP, skema form, metrik, training
+├── streamlit_app.py     # versi Streamlit (live demo)
+├── streamlit_component/ # halaman hasil ekspor untuk komponen Streamlit
+├── stayguard/           # paket inti: fitur, preprocessing, model, SHAP, skema form, metrik, training, layanan API
 ├── models/              # artefak hasil Colab: bobot model, preprocess.json, metrics.json, evaluation.json
 ├── notebooks/           # 01 data & training (Colab), 02 evaluasi & error analysis
 ├── reports/figures/     # grafik hasil
-├── scripts/             # check_parity.py
+├── scripts/             # check_parity.py, build_streamlit_component.py
 ├── tests/               # pytest
-├── Dockerfile           # image Hugging Face Spaces
+├── Dockerfile           # opsional: menjalankan versi Flask dalam container
 └── pyproject.toml, requirements.txt
 ```

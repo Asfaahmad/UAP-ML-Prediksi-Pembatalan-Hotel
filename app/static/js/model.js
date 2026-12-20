@@ -45,20 +45,20 @@
       <div><b>Hasil di data test.</b> Recall batal ${SG.id(m.recall, 3)}, precision ${SG.id(m.precision, 3)}, akurasi ${SG.id(m.accuracy * 100, 1)}%, Brier ${SG.id(m.brier, 3)}.</div>
       <div><b>Waktu prediksi terakhir di server ini.</b> ${m.last_ms != null ? SG.id(m.last_ms, 1) + ' ms' : 'belum ada, coba di halaman Prediksi'}.</div>`;
     const a = document.getElementById('pakai');
-    a.href = '/prediksi?model=' + m.key;
+    a.href = SG.url('/prediksi?model=' + m.key);
     a.textContent = `Pakai ${g.short} untuk prediksi`;
     SG.simpan('model', m.key);
     SG.perbaruiChip();
   }
   const ganti = (i) => { sel = (i + list.length) % list.length; tampil(true); };
-  kunci.forEach((k, i) => k.addEventListener('click', () => { if (i === sel) SG.pergi('/prediksi?model=' + list[sel].key); else ganti(i); }));
+  kunci.forEach((k, i) => k.addEventListener('click', () => { if (i === sel) SG.pergi(SG.url('/prediksi?model=' + list[sel].key)); else ganti(i); }));
   document.getElementById('kiri').onclick = () => ganti(sel - 1);
   document.getElementById('kanan').onclick = () => ganti(sel + 1);
   document.addEventListener('keydown', (e) => {
     if (e.target.closest('input, select, textarea')) return;
     if (e.key === 'ArrowLeft') { ganti(sel - 1); kunci[sel].focus(); }
     if (e.key === 'ArrowRight') { ganti(sel + 1); kunci[sel].focus(); }
-    if (e.key === 'Enter' && !e.target.closest('a, button')) SG.pergi('/prediksi?model=' + list[sel].key);
+    if (e.key === 'Enter' && !e.target.closest('a, button')) SG.pergi(SG.url('/prediksi?model=' + list[sel].key));
   });
   let x0 = null;
   const rak = document.getElementById('rak');

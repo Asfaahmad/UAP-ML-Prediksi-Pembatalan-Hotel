@@ -29,7 +29,14 @@
   const lt = fields.find((f) => f.nama === 'lead_time');
   $(nama('lead_time')).insertAdjacentHTML('afterend', `<input type="range" id="lt-range" min="0" max="${lt.max}" step="1" aria-label="Geser lead time">`);
 
-  const isi = (b) => fields.forEach((f) => { const el = $(nama(f.nama)); if (el && b[f.nama] !== undefined) el.value = b[f.nama]; });
+  const isi = (b) => fields.forEach((f) => {
+    const el = $(nama(f.nama));
+    if (!el || b[f.nama] === undefined) return;
+    const v = String(b[f.nama]);
+    // nilai di luar daftar pilihan (mis. negara di luar 20 teratas) tetap bisa dipilih
+    if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === v)) el.add(new Option(v, v));
+    el.value = v;
+  });
   const baca = () => Object.fromEntries(fields.map((f) => [f.nama, $(nama(f.nama)).value]));
   isi(Object.fromEntries(fields.map((f) => [f.nama, f.default])));
   $('lt-range').value = $(nama('lead_time')).value;

@@ -23,7 +23,29 @@
     return KUNCI.includes(s) ? s : 'ffnn';
   };
 
+  // Mode Streamlit: halaman diekspor statis dan API lewat jembatan komponen (bridge.js).
+  SG.bridge = () => window.SGBridge || null;
+  SG.halaman = (pathname) => {
+    let p = pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
+    return !p || p === 'index' ? '/' : '/' + p;
+  };
+  SG.url = (path) => {
+    if (!SG.bridge()) return path;
+    const [p, q] = path.split('?');
+    const nama = p === '/' || p === '' ? 'index' : p.replace(/^\//, '');
+    return nama + '.html' + (q ? '?' + q : '');
+  };
   SG.json = async (url, body) => {
+    const b = SG.bridge();
+    if (b) {
+      if (body === undefined) {
+        const r = await fetch('data/' + url.replace('/api/', '') + '.json');
+        return r.json();
+      }
+      const [status, data] = await b.call(url, body);
+      if (status >= 400) { const e = new Error('HTTP ' + status); e.status = status; e.data = data; throw e; }
+      return data;
+    }
     const r = await fetch(url, body === undefined ? {} : {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
@@ -55,7 +77,7 @@
     p.innerHTML = '<div class="daun kiri"></div><div class="daun kanan"></div><div class="lantai"><b></b><span></span></div>';
     document.body.appendChild(p);
     const isi = (path) => {
-      const [no, nama] = SG.LANTAI[path] || ['?', 'StayGuard'];
+      const [no, nama] = SG.LANTAI[SG.halaman(path)] || ['?', 'StayGuard'];
       p.querySelector('b').textContent = no;
       p.querySelector('span').textContent = nama;
     };
@@ -82,7 +104,7 @@
       const a = e.target.closest('a[href]');
       if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.hasAttribute('download')) return;
       const u = new URL(a.href, location.href);
-      if (u.origin !== location.origin || u.pathname.startsWith('/api') || u.pathname === location.pathname && u.hash) return;
+      if (u.origin !== location.origin || u.pathname.startsWith('/api') || (u.pathname === location.pathname && u.hash)) return;
       e.preventDefault();
       SG.pergi(u.href);
     });
@@ -104,7 +126,7 @@
   };
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && location.pathname !== '/' && !e.target.closest('input, select, textarea')) SG.pergi('/');
+    if (e.key === 'Escape' && SG.halaman(location.pathname) !== '/' && !e.target.closest('input, select, textarea')) SG.pergi(SG.url('/'));
   });
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -112,8 +134,9 @@
     const kembali = document.querySelector('[data-kembali]');
     if (kembali) kembali.addEventListener('click', (e) => {
       e.preventDefault();
-      const ref = document.referrer && new URL(document.referrer).origin === location.origin ? document.referrer : '/';
-      SG.pergi(ref === location.href ? '/' : ref);
+      const rumah = SG.url('/');
+      const ref = document.referrer && new URL(document.referrer).origin === location.origin ? document.referrer : rumah;
+      SG.pergi(ref === location.href ? rumah : ref);
     });
     SG.perbaruiChip().catch(() => {});
   });
