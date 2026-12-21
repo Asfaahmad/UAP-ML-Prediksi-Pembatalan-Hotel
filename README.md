@@ -139,6 +139,8 @@ Pindah halaman memakai transisi pintu lift; Esc kembali ke lobi. Semua animasi m
 
 **API:** `GET /api/models`, `GET /api/form`, `GET /api/contoh`, `GET /api/fasad`, `GET /api/evaluation`, `POST /api/predict`, `POST /api/explain`, `POST /api/whatif`. Input yang tidak valid dibalas 422 beserta pesan per field.
 
+Setiap lantai punya video latar hotel (Lobi: neon hotel malam, Model: koridor kamar, Prediksi: bel resepsionis, Evaluasi: kamar hotel, Data: kota malam). Klip diambil dari [Mixkit](https://mixkit.co/free-stock-video/hotel/) (gratis di bawah Mixkit License), lalu diwarnai ulang, dibuat berputar mulus, dan dikecilkan ke 720p tanpa suara (total ±3,4 MB) di `app/static/video/`. Jika pengguna menyalakan "kurangi gerakan", video berhenti dan hanya gambar diamnya yang tampil.
+
 ## 6. Link Live Demo
 
 **[stayguard-uap.streamlit.app](https://stayguard-uap.streamlit.app)** (Streamlit Community Cloud, Python 3.12). Aplikasi gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo lalu klik tombol untuk membangunkannya.

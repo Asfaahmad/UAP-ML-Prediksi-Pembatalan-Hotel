@@ -3,8 +3,8 @@
 {% block body_class %}gelap{% endblock %}
 {% block head %}
 <style>
-.intro { min-height: calc(100vh - 114px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #000; border-bottom: 2px solid #fff; }
-.intro .kiri { padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; border-right: 2px solid #fff; }
+.intro { min-height: calc(100vh - 114px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: transparent; border-bottom: 2px solid #fff; }
+.intro .kiri { background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.35)); padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; border-right: 2px solid #fff; }
 .intro h1 { font-size: clamp(48px, 6.2vw, 96px); font-stretch: 125%; line-height: .92; letter-spacing: -.03em; }
 .intro p { margin: 0; font-size: 18px; line-height: 1.55; color: #CFCFCF; max-width: 46ch; }
 .statistik { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: end; border-top: 2px solid #fff; padding-top: 22px; }
@@ -12,7 +12,7 @@
 .legenda span { display: flex; align-items: center; gap: 10px; }
 .legenda i { width: 14px; height: 18px; display: inline-block; }
 .aksi { display: grid; grid-template-columns: 1fr 1fr; }
-.gedung-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 40px 32px 0; min-width: 0; background: radial-gradient(90% 70% at 50% 10%, #10302D 0%, #000 70%); }
+.gedung-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 40px 32px 0; min-width: 0; background: transparent; }
 .neon { font-family: var(--display); font-weight: 900; font-stretch: 125%; font-size: clamp(30px, 3.4vw, 48px); letter-spacing: .1em; color: #FFF2C2; text-shadow: 0 0 12px #FFB238, 0 0 30px #FFB238; margin-bottom: 12px; animation: neon 1.6s steps(1) .2s both; }
 .gedung { width: min(560px, 100%); background: #0F2725; padding: 26px 28px 0; box-shadow: 0 0 0 2px #1C3E3B; position: relative; overflow: hidden; }
 .jendela-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 9px 7px; position: relative; }

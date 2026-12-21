@@ -151,3 +151,43 @@ legend { font-family: var(--display); font-weight: 900; font-stretch: 115%; font
   .judul-bagian { padding: 24px 16px 14px; }
   .kartu-gelap, .kartu-linen, .kartu-putih { padding: 22px 16px; }
 }
+
+/* ---------- layar sinema: video hotel di belakang setiap lantai ---------- */
+html.sinema, body.sinema { background: #0B0805; }
+.layar { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0B0805 center / cover no-repeat; pointer-events: none; }
+.layar video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 45%; animation: kamera 36s ease-in-out infinite alternate; }
+.layar::before { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(5, 3, 1, .7) 100%),
+              linear-gradient(180deg, rgba(11, 8, 5, .55) 0%, rgba(11, 8, 5, .28) 35%, rgba(11, 8, 5, .82) 100%); }
+.layar::after { content: ""; position: absolute; inset: -50%; z-index: 2; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: butir .9s steps(4) infinite; }
+@keyframes kamera { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.13) translate(-1.5%, -1%); } }
+@keyframes butir { 0% { transform: translate(0, 0); } 25% { transform: translate(-4%, 3%); } 50% { transform: translate(3%, -5%); } 75% { transform: translate(-2%, 4%); } 100% { transform: translate(0, 0); } }
+body.sinema .panel-lift { z-index: 5; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+body.sinema main { position: relative; z-index: 1; }
+body.sinema .wadah { background: transparent; }
+
+/* judul tiap lantai tampil di atas video, seperti judul film */
+body.sinema .judul-bagian, body.sinema .judul-audit { min-height: 36vh; align-items: flex-end; color: #fff; border-bottom: 0; padding-top: 48px; padding-bottom: 32px; }
+body.sinema .judul-audit { padding-left: 0; padding-right: 0; }
+body.sinema .judul-bagian h1, body.sinema .judul-audit h1 { text-shadow: 0 2px 30px rgba(0, 0, 0, .55); animation: tampil 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+body.sinema .judul-bagian p, body.sinema .judul-audit p, body.sinema .judul-audit .ket { color: rgba(255, 255, 255, .85) !important; text-shadow: 0 1px 12px rgba(0, 0, 0, .6); }
+@keyframes tampil { from { opacity: 0; letter-spacing: .04em; filter: blur(6px); } }
+
+/* isi tetap di atas kertas supaya angka dan formulir mudah dibaca */
+body.sinema .rak, body.sinema .kartu-id, body.sinema .detail-model, body.sinema .bawah-model,
+body.sinema .meja, body.sinema .halaman-404 { background: var(--kertas); color: var(--hitam); }
+body.sinema main section:not(.intro) { background: var(--kertas); color: var(--hitam); padding: 28px 32px; }
+body.sinema main section section { padding: 0; }
+body.sinema .intro { color: #fff; }
+body.sinema .wadah > .baris { gap: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .layar video { animation: none; }
+  .layar::after, body.sinema .judul-bagian h1, body.sinema .judul-audit h1 { animation: none; }
+}
+@media (max-width: 980px) {
+  body.sinema .judul-bagian, body.sinema .judul-audit { min-height: 24vh; padding-top: 32px; padding-bottom: 20px; }
+  body.sinema main section:not(.intro) { padding: 22px 16px; }
+}

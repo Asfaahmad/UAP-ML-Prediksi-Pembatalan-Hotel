@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="sinema">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,11 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/stayguard.css') }}">
 {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="sinema {% block body_class %}{% endblock %}">
+{% set klip = halaman if halaman in ['model', 'prediksi', 'evaluasi', 'data'] else 'lobi' %}
+<div class="layar" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto" poster="{{ url_for('static', filename='video/' ~ klip ~ '.jpg') }}" src="{{ url_for('static', filename='video/' ~ klip ~ '.mp4') }}"></video>
+</div>
 {% block header %}
 {% set lantai = [('/', 'L', 'Lobi'), ('/model', '1', 'Model'), ('/prediksi', '2', 'Prediksi'), ('/evaluasi', '3', 'Evaluasi'), ('/data', '4', 'Data')] %}
 {% set nama_lantai = {'model': ('1', 'Rak kunci model'), 'prediksi': ('2', 'Meja resepsionis'), 'evaluasi': ('3', 'Night audit'), 'data': ('4', 'Arsip data')} %}

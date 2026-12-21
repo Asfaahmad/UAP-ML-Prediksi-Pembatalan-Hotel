@@ -142,3 +142,13 @@
     SG.perbaruiChip().catch(() => {});
   });
 })();
+
+/* layar sinema: video diam (poster saja) bila pengguna minta gerakan dikurangi */
+(function () {
+  const v = document.querySelector('.layar video');
+  if (!v) return;
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const atur = () => { if (mq.matches) { v.pause(); v.removeAttribute('autoplay'); } else { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  atur();
+  if (mq.addEventListener) mq.addEventListener('change', atur);
+})();
