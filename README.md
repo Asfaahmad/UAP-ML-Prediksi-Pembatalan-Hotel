@@ -125,21 +125,21 @@ Jika satu kamar kosong tak terduga dianggap 3× lebih mahal daripada satu tindak
 
 ## 5. Aplikasi Web
 
-Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang disertakan di `app/static/js/vendor/`). Tampilannya abu-abu es dan kaca dengan menu gelap mengambang, di atas video hotel berkabut:
+Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang disertakan di `app/static/js/vendor/`). Tampilannya bertema malam gelap dengan kartu kaca, aksen hijau limau, dan menu mengambang, di atas video hotel yang digelapkan:
 
 | Halaman | Isi |
 |---|---|
 | **Lobi (intro)** | Gedung hotel wireframe 3D di tengah jaring segitiga: 168 jendela = 168 booking test asli, terbang menyusun gedung lalu diwarnai menurut peluang batal FFNN; gedung bisa diseret, jendela bisa diarahkan untuk melihat bookingnya |
 | **Pilih model** | XGBoost, FFNN, dan TabNet sebagai cakram 3D (seret, panah keyboard, tombol, Enter) dengan tabel spesifikasi dan metrik test |
 | **Meja resepsionis (prediksi)** | Formulir booking, angka peluang batal dengan skala zona, saran tindakan, faktor SHAP, grafik what-if, contoh booking asli, demo otomatis |
-| **Night audit (evaluasi)** | Tabel perbandingan, ROC/PR, confusion matrix, error analysis per segmen, kesalahan paling yakin + SHAP, penggeser ambang biaya, kalibrasi, kurva training |
+| **Night audit (evaluasi)** | Ringkasan empat angka kunci, lalu empat bab: (1) siapa paling baik: tabel, ROC, PR; (2) di mana salahnya: confusion matrix, kelompok yang sering meleset, kesalahan paling yakin + SHAP; (3) bisa dipercaya: cek kebocoran, split waktu, kalibrasi, kurva training; (4) cara memakainya: ambang berbasis biaya, faktor paling berpengaruh |
 | **Arsip data** | Sumber dataset, kolom yang dibuang dan alasannya, pembagian data |
 
-Pindah halaman memakai dua panel kaca yang menutup lalu membuka; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
+Pindah halaman memakai view transition: isi lama memudar kabur, isi baru muncul tajam, menu tetap di tempat; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
 
 **API:** `GET /api/models`, `GET /api/form`, `GET /api/contoh`, `GET /api/fasad`, `GET /api/evaluation`, `POST /api/predict`, `POST /api/explain`, `POST /api/whatif`. Input yang tidak valid dibalas 422 beserta pesan per field.
 
-Setiap lantai punya video latar hotel (Lobi: neon hotel malam, Model: koridor kamar, Prediksi: bel resepsionis, Evaluasi: kamar hotel, Data: kota malam). Klip diambil dari [Mixkit](https://mixkit.co/free-stock-video/hotel/) (gratis di bawah Mixkit License), lalu dibuat hitam-putih berkabut, berputar mulus, dan dikecilkan ke 720p tanpa suara (total ±3,4 MB) di `app/static/video/`. Jika pengguna menyalakan "kurangi gerakan", video berhenti dan hanya gambar diamnya yang tampil.
+Setiap lantai punya video latar hotel (Lobi: neon hotel malam, Model: koridor kamar, Prediksi: bel resepsionis, Evaluasi: kamar hotel, Data: kota malam). Klip diambil dari [Mixkit](https://mixkit.co/free-stock-video/hotel/) (gratis di bawah Mixkit License), lalu digelapkan, dibuat berputar mulus, dan dikecilkan ke 720p tanpa suara (total ±3,4 MB) di `app/static/video/`. Jika pengguna menyalakan "kurangi gerakan", video berhenti dan hanya gambar diamnya yang tampil.
 
 ## 6. Link Live Demo
 
@@ -148,12 +148,14 @@ Setiap lantai punya video latar hotel (Lobi: neon hotel malam, Model: koridor ka
 ## Struktur Repo
 
 ```
-├── app/                 # Flask: app.py, templates/, static/ (css, js)
+├── app/                 # Flask: app.py, templates/, static/ (css, js, js/vendor/three.min.js, video/)
 ├── streamlit_app.py     # versi Streamlit (live demo)
 ├── streamlit_component/ # halaman hasil ekspor untuk komponen Streamlit
 ├── stayguard/           # paket inti: fitur, preprocessing, model, SHAP, skema form, metrik, training, layanan API
 ├── models/              # artefak hasil Colab: bobot model, preprocess.json, metrics.json, evaluation.json
-├── notebooks/           # 01 data & training (Colab), 02 evaluasi & error analysis
+├── data/                # tempat hotel_bookings.csv (diunduh otomatis oleh notebook 01, tidak ikut di repo)
+├── docs/superpowers/    # catatan desain dan rencana kerja awal proyek
+├── notebooks/           # 01 data & training (hasil run Colab T4, lengkap dengan output), 02 evaluasi & error analysis
 ├── reports/figures/     # grafik hasil
 ├── scripts/             # check_parity.py, build_streamlit_component.py
 ├── tests/               # pytest
