@@ -10,7 +10,7 @@ Ujian Akhir Praktikum (UAP) Machine Learning, Laboratorium Informatika, Universi
 | NIM | 202310370311203 |
 | Tema | Travel |
 | Jenis data | Tabular (119.390 baris, 32 kolom) |
-| Live demo | **[LINK_LIVE_DEMO]** |
+| Live demo | **[stayguard-uap.streamlit.app](https://stayguard-uap.streamlit.app)** |
 
 ---
 
@@ -141,7 +141,7 @@ Pindah halaman memakai transisi pintu lift; Esc kembali ke lobi. Semua animasi m
 
 ## 6. Link Live Demo
 
-**[LINK_LIVE_DEMO]** (Streamlit Community Cloud, Python 3.12). Aplikasi gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo lalu klik tombol untuk membangunkannya.
+**[stayguard-uap.streamlit.app](https://stayguard-uap.streamlit.app)** (Streamlit Community Cloud, Python 3.12). Aplikasi gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo lalu klik tombol untuk membangunkannya.
 
 ## Struktur Repo
 

@@ -1,6 +1,8 @@
 /* Jembatan komponen Streamlit: dipakai hanya di versi online (Streamlit Cloud).
    Panggilan API dikirim ke Python lewat setComponentValue, jawabannya datang lewat args "resp". */
 (function () {
+  // iframe komponen Streamlit memakai scrolling="no": body yang dijadikan wadah scroll
+  document.documentElement.classList.add('sg-bridge');
   const tunggu = new Map();
   let seq = Date.now();
   const kirim = (type, data) => window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type }, data), '*');

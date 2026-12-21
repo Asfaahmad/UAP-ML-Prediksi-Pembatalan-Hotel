@@ -41,7 +41,7 @@
 @keyframes pindai { from { transform: translateY(-44px); opacity: 1; } 90% { opacity: 1; } to { transform: translateY(var(--tinggi-gedung, 470px)); opacity: 0; } }
 @keyframes neon { 0%, 8%, 12%, 40% { opacity: .15; } 10%, 14%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .jendela, .jendela i, .jendela.hi i, .neon { animation: none; } .sinar { display: none; } }
-@media (max-width: 900px) { .intro .isi { flex-direction: column-reverse; gap: 28px; padding: 28px 16px; } .intro .kiri { flex-basis: auto; } .jendela-grid { gap: 6px 5px; } .gedung { padding: 18px 16px 0; } }
+@media (max-width: 900px) { .intro .isi { flex-direction: column-reverse; gap: 28px; padding: 28px 16px; } .intro .kiri, .gedung-wrap { flex: none; width: 100%; } .jendela-grid { gap: 6px 5px; } .gedung { padding: 18px 16px 0; } }
 </style>
 
 </head>
