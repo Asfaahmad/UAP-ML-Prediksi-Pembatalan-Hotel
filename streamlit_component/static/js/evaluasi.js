@@ -8,6 +8,7 @@
   const f3 = (v) => SG.id(v, 3);
   const pct = (v) => Math.round(v * 100) + '%';
   const ov = ev.overview;
+  const juta = (v) => SG.id(v / 1e6, 2) + ' jt';
 
   $('ringkas').textContent = `Semua angka dihitung pada ${SG.id(ev.meta.n_test)} booking dengan kedatangan Mei–Agustus 2017, periode yang tidak dilihat model saat training (${SG.id(ev.meta.n_train)} booking train, ${SG.id(ev.meta.n_val)} validasi).`;
 
@@ -29,7 +30,7 @@
     ['Model terbaik', f3(ov.Ensemble.roc_auc), `ROC-AUC gabungan ketiga model. Masing-masing hampir seri: ${f3(Math.min(...auc))}–${f3(Math.max(...auc))}.`],
     ['Batal yang tertangkap', pct(fOv.recall), `FFNN menandai ${Math.round(fOv.recall * 100)} dari 100 booking yang akhirnya batal; ${Math.round(fOv.precision * 100)} dari 100 tandaannya benar.`],
     ['Paling sering meleset', pct(segTerburuk.fn_rate), `${segTerburuk.kolom}: ${segTerburuk.nilai}. Booking batal di kelompok ini paling sering ditebak "datang".`],
-    ['Ambang yang lebih hemat', SG.id(bf.b[0], 2), `Jika kamar kosong 3× lebih mahal, ambang ini memangkas biaya FFNN ${Math.round(bf.hemat * 100)}% dibanding ambang 0,5.`],
+    ['Pendapatan terselamatkan', pct(ev.pendapatan.model.ffnn.ambang_hemat.tertangkap / ev.pendapatan.total_batal), `Nilai booking batal yang tertangkap lebih awal oleh FFNN dengan ambang hemat ${SG.id(bf.b[0], 2)} (€ ${juta(ev.pendapatan.model.ffnn.ambang_hemat.tertangkap)} dari € ${juta(ev.pendapatan.total_batal)}).`],
   ].map(([a, b, c]) => `<div><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('');
 
   // ---------- navigasi bab ----------
@@ -153,6 +154,24 @@
   }
   saklar($('tr-model'), 'k', gambarTrain);
   gambarTrain('ffnn');
+
+  // ---------- bab 4: dampak ke pendapatan ----------
+  {
+    const pd = ev.pendapatan, K4 = ['xgb', 'ffnn', 'tabnet', 'ensemble'];
+    $('pend-atas').innerHTML = `<div><b>€ ${juta(pd.total_batal)}</b><span>nilai ${SG.id(pd.n_batal)} booking yang batal di data test</span></div>
+      <div><b>${pct(pd.total_batal / pd.total_semua)}</b><span>dari seluruh nilai booking periode Mei–Agustus 2017</span></div>`;
+    $('pend').innerHTML = K4.map((k) => { const a = pd.model[k].ambang_05, b = pd.model[k].ambang_hemat; return `<div class="pend-baris">
+      <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${W[k]};margin-right:8px"></i>${N[k]}</span>
+      <div class="bar2">
+        <div class="trek2"><i data-w="${a.tertangkap / pd.total_batal * 100}" style="background:${W[k]}88"></i></div>
+        <small>ambang 0,5: € ${juta(a.tertangkap)} tertangkap (${pct(a.tertangkap / pd.total_batal)})</small>
+        <div class="trek2"><i data-w="${b.tertangkap / pd.total_batal * 100}" style="background:${W[k]}"></i></div>
+        <small>ambang hemat ${SG.id(b.ambang, 2)}: € ${juta(b.tertangkap)} tertangkap (${pct(b.tertangkap / pd.total_batal)}), ${SG.id(b.alarm_palsu)} alarm palsu</small>
+      </div></div>`; }).join('');
+    requestAnimationFrame(() => $('pend').querySelectorAll('i[data-w]').forEach((i) => { i.style.width = i.dataset.w + '%'; }));
+    const f = pd.model.ffnn;
+    $('art-pend').innerHTML = `<span>Dengan ambang 0,5, FFNN hanya menangkap ${pct(f.ambang_05.tertangkap / pd.total_batal)} nilai booking batal. Dengan ambang hemat ${SG.id(f.ambang_hemat.ambang, 2)}, angkanya naik ke ${pct(f.ambang_hemat.tertangkap / pd.total_batal)} (€ ${juta(f.ambang_hemat.tertangkap)}). Biayanya ${SG.id(f.ambang_hemat.alarm_palsu)} alarm palsu, yang cukup ditangani dengan tindakan ringan seperti pengingat atau permintaan deposit.</span>`;
+  }
 
   // ---------- bab 4: ambang biaya ----------
   function gambarBiaya() {

@@ -122,7 +122,23 @@ SHAP global FFNN menempatkan negara asal, jumlah permintaan khusus, agen, jenis 
 
 Jika satu kamar kosong tak terduga dianggap 3× lebih mahal daripada satu tindakan sia-sia, ambang terbaik turun ke 0,11–0,16. Recall naik ke ±0,94–0,96 dan total biaya turun 37–45% dibanding ambang 0,5. Rasio biaya bisa digeser langsung di halaman Evaluasi.
 
-**Saran perbaikan:** fitur riwayat per tamu, ambang atau model terpisah untuk booking mendadak dan segmen Direct, serta kalibrasi peluang sebelum dipakai menghitung overbooking.
+**Saran perbaikan:**
+1. Booking mendadak dan segmen Direct/Corporate: tambahkan fitur yang baru ada menjelang kedatangan (konfirmasi ulang, perubahan terakhir) dan pakai ambang lebih rendah khusus kelompok ini.
+2. Tamu Portugal sering salah ditandai: tambahkan riwayat per tamu (ID pelanggan) supaya model tidak menilai dari negara saja.
+3. Latih ulang secara berkala, karena pola pembatalan bergeser per musim dan per tahun.
+4. Pakai ambang berbasis biaya, bukan 0,5, dan cek kalibrasi sebelum angka dipakai untuk menghitung overbooking.
+
+### Dampak ke pendapatan
+Nilai booking = harga per malam (ADR) × jumlah malam. Di data test, booking yang batal bernilai **€ 4,99 juta** (43% dari seluruh nilai booking).
+
+| Model | Tertangkap, ambang 0,5 | Tertangkap, ambang hemat | Alarm palsu (ambang hemat) |
+|---|---|---|---|
+| XGBoost | € 2,91 jt (58%) | € 4,76 jt (96%), ambang 0,11 | 5.875 |
+| FFNN | € 3,00 jt (60%) | € 4,69 jt (94%), ambang 0,13 | 5.620 |
+| TabNet | € 2,94 jt (59%) | € 4,82 jt (97%), ambang 0,16 | 5.797 |
+| Ensemble | € 2,93 jt (59%) | € 4,84 jt (97%), ambang 0,13 | 5.970 |
+
+Booking batal yang tertangkap lebih awal masih bisa diselamatkan (minta deposit, kirim pengingat, overbooking terukur). Alarm palsu cukup ditangani dengan tindakan ringan. Di halaman Prediksi, setiap hasil juga menampilkan nilai booking dan pendapatan yang berisiko hilang (peluang × nilai).
 
 ## 5. Aplikasi Web
 

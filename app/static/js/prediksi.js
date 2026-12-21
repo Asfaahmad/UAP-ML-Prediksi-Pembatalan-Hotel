@@ -68,6 +68,11 @@
       if (ini !== nomor) return;
       meteran(r.prob);
       $('lvl').textContent = 'Risiko ' + r.tingkat;
+      const malam = (+booking.stays_in_weekend_nights || 0) + (+booking.stays_in_week_nights || 0);
+      const nilai = Math.max(0, +booking.adr || 0) * malam;
+      $('nilai').innerHTML = nilai > 0
+        ? `Nilai booking ini <b>€ ${SG.id(nilai)}</b> (${malam} malam × € ${SG.id(+booking.adr, 2)}). Pendapatan yang berisiko hilang ≈ <b>€ ${SG.id(nilai * r.prob)}</b> (peluang × nilai).`
+        : '';
       $('asli').innerHTML = labelAsli === null ? '' : `<span class="label-asli">Kenyataannya booking ini ${labelAsli ? 'batal' : 'datang'}</span>`;
       $('saran').innerHTML = r.saran.map((s, i) => `<div class="saran-item muncul" style="animation-delay:${i * 80}ms"><b>${i + 1}</b><span>${s}</span></div>`).join('');
       SG.perbaruiChip(r.ms);
