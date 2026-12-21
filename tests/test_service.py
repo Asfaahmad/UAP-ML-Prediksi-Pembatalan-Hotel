@@ -15,4 +15,4 @@ def test_layanan_call_predict_and_errors(trained):  # noqa: F811
     status, j = lay.call("/api/tidak-ada", {})
     assert status == 404
     status, j = lay.call("/api/models", None)
-    assert status == 200 and len(j) == 3
+    assert status == 200 and len(j) == 4

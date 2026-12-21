@@ -33,7 +33,7 @@ def test_ffnn_output_shape():
 def test_predict_proba_range(trained):
     models_dir, rows, _ = trained
     preds = load_predictors(models_dir)
-    assert set(preds) == {"xgb", "ffnn", "tabnet"}
+    assert set(preds) == {"xgb", "ffnn", "tabnet", "ensemble"}
     for p in preds.values():
         prob = p.predict_proba(rows)
         assert prob.shape == (len(rows),)
@@ -56,3 +56,18 @@ def test_info_fields(trained):
     info = load_predictors(models_dir)["tabnet"].info()
     assert {"key", "name", "n_params", "size_kb"} <= set(info)
     assert info["n_params"] > 0
+
+
+def test_ensemble_is_mean_of_three(trained):
+    models_dir, rows, _ = trained
+    p = load_predictors(models_dir)
+    rata = np.mean([p[k].predict_proba(rows) for k in ("xgb", "ffnn", "tabnet")], axis=0)
+    np.testing.assert_allclose(p["ensemble"].predict_proba(rows), rata, atol=1e-6)  # float32
+
+
+def test_ensemble_info_sums_members(trained):
+    models_dir, _, _ = trained
+    p = load_predictors(models_dir)
+    info = p["ensemble"].info()
+    assert info["n_params"] == sum(p[k].info()["n_params"] for k in ("xgb", "ffnn", "tabnet"))
+    assert info["size_kb"] > max(p[k].info()["size_kb"] for k in ("xgb", "ffnn", "tabnet"))

@@ -105,7 +105,7 @@ def test_whatif_length(client):
 
 
 def test_models_and_form(client):
-    assert {m["key"] for m in client.get("/api/models").get_json()} == {"xgb", "ffnn", "tabnet"}
+    assert {m["key"] for m in client.get("/api/models").get_json()} == {"xgb", "ffnn", "tabnet", "ensemble"}
     names = {f["nama"] for f in client.get("/api/form").get_json()}
     assert set(CONTOH) <= names
 
@@ -124,3 +124,8 @@ def test_fasad_168_rooms(client):
     assert len(j["kamar"]) == 168
     assert all(0 <= k["p"] <= 100 for k in j["kamar"])
     assert j["tinggi"] == sum(k["p"] > 60 for k in j["kamar"])
+
+
+def test_predict_ensemble_ok(client):
+    r = client.post("/api/predict", json={"model": "ensemble", "booking": CONTOH})
+    assert r.status_code == 200 and 0 <= r.get_json()["prob"] <= 1

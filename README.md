@@ -66,7 +66,7 @@ Tampilan dan perhitungannya sama dengan versi Flask: halaman yang sama diekspor 
 
 **Cek kode dan kesamaan web dengan notebook:**
 ```bash
-pdm run pytest                       # 43 tes
+pdm run pytest                       # 46 tes
 pdm run python scripts/check_parity.py
 ```
 `check_parity.py` memprediksi ulang 20 booking test lewat jalur yang dipakai web dan membandingkannya dengan angka dari Colab (selisih maksimum saat ini 9,2 × 10⁻⁷).
@@ -80,6 +80,7 @@ Semua model menerima **29 fitur**: 18 numerik (lead time, lama inap, jumlah tamu
 | **XGBoost** (baseline) | Gradient boosting pohon keputusan, input one-hot (118 kolom), early stopping | max_depth 5, learning rate 0,059, 500 pohon, subsample 0,78 |
 | **FFNN** | Embedding per kolom kategori + fitur numerik → Linear → BatchNorm → ReLU → Dropout (2 lapis: 128, 64) → 1 neuron sigmoid. BCE + AdamW, early stopping | lr 1,4 × 10⁻⁴, dropout 0,22, batch 512 |
 | **TabNet** | Feature transformer + attentive transformer (sparsemax), Ghost BatchNorm, embedding kategori; mask attention menjadi penjelasan bawaan | n_d = n_a = 32, 6 decision step, γ 1,21, lr 0,0069 |
+| **Ensemble** | Rata-rata peluang XGBoost, FFNN, dan TabNet (soft voting), tanpa training tambahan. Bisa dipilih di web seperti model lain | ROC-AUC test tertinggi: 0,883 |
 
 ## 4. Hasil dan Analisis
 
@@ -130,7 +131,7 @@ Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang diser
 | Halaman | Isi |
 |---|---|
 | **Lobi (intro)** | Gedung hotel wireframe 3D di tengah jaring segitiga: 168 jendela = 168 booking test asli, terbang menyusun gedung lalu diwarnai menurut peluang batal FFNN; gedung bisa diseret, jendela bisa diarahkan untuk melihat bookingnya |
-| **Pilih model** | XGBoost, FFNN, dan TabNet sebagai cakram 3D (seret, panah keyboard, tombol, Enter) dengan tabel spesifikasi dan metrik test |
+| **Pilih model** | XGBoost, FFNN, TabNet, dan Ensemble sebagai cakram 3D (seret, panah keyboard, tombol, Enter) dengan tabel spesifikasi dan metrik test |
 | **Meja resepsionis (prediksi)** | Formulir booking, angka peluang batal dengan skala zona, saran tindakan, faktor SHAP, grafik what-if, contoh booking asli, demo otomatis |
 | **Night audit (evaluasi)** | Ringkasan empat angka kunci, lalu empat bab: (1) siapa paling baik: tabel, ROC, PR; (2) di mana salahnya: confusion matrix, kelompok yang sering meleset, kesalahan paling yakin + SHAP; (3) bisa dipercaya: cek kebocoran, split waktu, kalibrasi, kurva training; (4) cara memakainya: ambang berbasis biaya, faktor paling berpengaruh |
 | **Arsip data** | Sumber dataset, kolom yang dibuang dan alasannya, pembagian data |

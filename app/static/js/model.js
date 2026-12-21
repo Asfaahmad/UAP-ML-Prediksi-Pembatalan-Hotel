@@ -10,6 +10,9 @@
     tabnet: { nama: 'TabNet', kamar: '103', warna: ['#30282A', '#FF8A6B'], param: 'PARAMETER',
       desc: 'Jaringan dengan attention bertahap: di tiap langkah keputusan, sebuah mask memilih fitur mana yang dilihat. Mask itu juga menjadi penjelasan bawaan.',
       arsitektur: 'Feature transformer + attentive transformer dengan sparsemax, beberapa decision step, Ghost BatchNorm. Kategori lewat embedding.' },
+    ensemble: { nama: 'Ensemble', kamar: '104', warna: ['#16213A', '#6FA8FF'], param: 'PARAMETER TOTAL',
+      desc: 'Gabungan ketiga model: peluang batal dari XGBoost, FFNN, dan TabNet dirata-rata. Kesalahan satu model sering ditutup model lain, jadi skornya paling stabil.',
+      arsitektur: 'Rata-rata sederhana (soft voting) dari tiga peluang. Tanpa training tambahan; waktu prediksi = jumlah waktu ketiga model.' },
   };
   const list = await SG.muatModel();
   let sel = Math.max(0, list.findIndex((m) => m.key === SG.model()));

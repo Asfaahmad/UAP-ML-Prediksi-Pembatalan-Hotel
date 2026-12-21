@@ -16,4 +16,4 @@ def test_export_component(trained, tmp_path):  # noqa: F811
     assert 'src="/static' not in html and 'href="/static' not in html
     assert 'href="/model"' not in html and 'href="model.html"' in html
     assert html.index("bridge.js") < html.index("core.js")
-    assert len(json.loads((out / "data/models.json").read_text())) == 3
+    assert len(json.loads((out / "data/models.json").read_text())) == 4

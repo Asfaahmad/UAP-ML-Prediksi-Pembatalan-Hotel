@@ -15,7 +15,7 @@
   // ---------- penyimpanan ringan per pengunjung ----------
   SG.simpan = (k, v) => { try { localStorage.setItem('sg_' + k, v); } catch (e) { /* abaikan */ } };
   SG.ambil = (k, d) => { try { return localStorage.getItem('sg_' + k) ?? d; } catch (e) { return d; } };
-  const KUNCI = ['xgb', 'ffnn', 'tabnet'];
+  const KUNCI = ['xgb', 'ffnn', 'tabnet', 'ensemble'];
   SG.model = () => {
     const q = new URLSearchParams(location.search).get('model');
     if (KUNCI.includes(q)) return q;
@@ -101,9 +101,9 @@
     if (!chip) return;
     const list = await SG.muatModel();
     const m = list.find((x) => x.key === SG.model()) || list[0];
-    const no = { xgb: '101', ffnn: '102', tabnet: '103' }[m.key];
+    const no = { xgb: '101', ffnn: '102', tabnet: '103', ensemble: '104' }[m.key];
     const last = ms ?? m.last_ms;
-    chip.querySelector('b').textContent = `${m.key === 'xgb' ? 'XGBoost' : m.key === 'ffnn' ? 'FFNN' : 'TabNet'} ▸ online`;
+    chip.querySelector('b').textContent = `${{ xgb: 'XGBoost', ffnn: 'FFNN', tabnet: 'TabNet', ensemble: 'Ensemble' }[m.key]} ▸ online`;
     chip.querySelector('em').textContent = `kamar ${no}, akurasi ${SG.id(m.accuracy * 100, 1)}%${last != null ? ', ' + SG.id(last, 0) + ' ms' : ''}`;
     chip.title = `${SG.id(m.n_params)} parameter`;
   };

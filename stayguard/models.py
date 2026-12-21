@@ -147,10 +147,34 @@ class TabNetPredictor(_Base):
         return explain
 
 
+class EnsemblePredictor(_Base):
+    """Rata-rata peluang ketiga model (sama dengan 'Ensemble' di notebook evaluasi)."""
+    key, name = "ensemble", "Ensemble"
+
+    def __init__(self, models_dir: Path, pre: Preprocessor, metrics: dict, anggota: list[_Base]) -> None:
+        super().__init__(models_dir, pre, metrics)
+        self.anggota = anggota
+
+    def _proba(self, feats):
+        return np.mean([np.clip(m._proba(feats), 0.0, 1.0) for m in self.anggota], axis=0)
+
+    def n_params(self):
+        return sum(m.n_params() for m in self.anggota)
+
+    def info(self) -> dict:
+        size = sum((m.dir / m.file).stat().st_size for m in self.anggota) / 1024
+        return {"key": self.key, "name": self.name, "n_params": int(self.n_params()),
+                "size_kb": round(size, 1),
+                "infer_ms": round(sum(m.metrics.get("infer_ms", 0) for m in self.anggota), 2),
+                "last_ms": None if self.last_ms is None else round(self.last_ms, 2),
+                **{k: v for k, v in self.metrics.items() if k not in ("n_params", "size_kb")}}
+
+
 def load_predictors(models_dir: str | Path) -> dict[str, _Base]:
     models_dir = Path(models_dir)
     pre = Preprocessor.load(models_dir / "preprocess.json")
     mpath = models_dir / "metrics.json"
     metrics = json.loads(mpath.read_text()) if mpath.exists() else {}
     preds = [cls(models_dir, pre, metrics) for cls in (XGBPredictor, FFNNPredictor, TabNetPredictor)]
+    preds.append(EnsemblePredictor(models_dir, pre, metrics, list(preds)))
     return {p.key: p for p in preds}
