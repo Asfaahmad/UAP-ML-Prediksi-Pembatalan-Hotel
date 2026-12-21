@@ -2,25 +2,23 @@
 {% block title %}Arsip data{% endblock %}
 {% block head %}
 <style>
-.judul-audit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid #000; padding: 36px 0 18px; }
-.judul-audit h1 { font-size: clamp(48px, 6.5vw, 88px); font-stretch: 125%; }
-section h2 { font-size: 32px; margin-bottom: 10px; }
+section h2 { font-size: 26px; letter-spacing: -.03em; margin-bottom: 10px; }
 .fakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.fakta div { box-shadow: inset 0 0 0 2px #000; padding: 16px 18px; }
-.fakta b { display: block; font-family: var(--display); font-size: 48px; font-weight: 900; font-stretch: 125%; line-height: 1; }
-.fakta span { font-size: 14px; color: #3D5652; }
+.fakta div { background: var(--kabut); border-radius: 14px; padding: 16px 18px; }
+.fakta b { display: block; font-family: var(--display); font-size: 48px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.fakta span { font-size: 14px; color: var(--abu); }
 .linimasa { display: grid; grid-template-columns: 78.6fr 18.4fr 22.2fr; gap: 4px; margin-top: 8px; }
 .linimasa div { padding: 12px; color: var(--linen); font-size: 14px; }
-.linimasa b { display: block; font-family: var(--display); font-weight: 900; font-stretch: 115%; font-size: 24px; }
+.linimasa b { display: block; font-family: var(--display); font-weight: 600; font-size: 24px; }
 p { line-height: 1.6; }
-@media (max-width: 700px) { .wadah { padding: 0 16px 48px !important; } }
+@media (max-width: 700px) { .wadah { padding: 0 12px 48px !important; } }
 </style>
 {% endblock %}
 {% block content %}
 <div class="wadah" style="display:flex;flex-direction:column;gap:40px;padding:0 36px 64px">
   <div class="judul-audit">
     <h1>Arsip data</h1>
-    <p style="margin:0;max-width:480px;color:#3D5652">Dari mana data StayGuard berasal, kolom apa yang dipakai, dan kenapa beberapa kolom sengaja dibuang.</p>
+    <p style="margin:0;max-width:480px;color:var(--abu)">Dari mana data StayGuard berasal, kolom apa yang dipakai, dan kenapa beberapa kolom sengaja dibuang.</p>
   </div>
 
   <section aria-labelledby="h-sumber">
@@ -53,9 +51,9 @@ p { line-height: 1.6; }
     <h2 id="h-split">Pembagian data menurut waktu</h2>
     <p style="max-width:75ch;margin:0">Model dipakai untuk booking di masa depan, jadi data dibagi menurut tanggal kedatangan, bukan diacak. Lebar tiap blok sesuai jumlah booking.</p>
     <div class="linimasa">
-      <div style="background:#000"><b>Train</b>Jul 2015 – Des 2016<br>78.589 booking</div>
-      <div style="background:#4A4A4A"><b>Validasi</b>Jan – Apr 2017<br>18.442</div>
-      <div style="background:#FFD400;color:#000"><b>Test</b>Mei – Agt 2017<br>22.177</div>
+      <div style="background:var(--tinta);border-radius:12px 0 0 12px"><b>Train</b>Jul 2015 – Des 2016<br>78.589 booking</div>
+      <div style="background:#5A616A"><b>Validasi</b>Jan – Apr 2017<br>18.442</div>
+      <div style="background:var(--limau);color:var(--tinta);border-radius:0 12px 12px 0"><b>Test</b>Mei – Agt 2017<br>22.177</div>
     </div>
   </section>
 

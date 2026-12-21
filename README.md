@@ -125,21 +125,21 @@ Jika satu kamar kosong tak terduga dianggap 3× lebih mahal daripada satu tindak
 
 ## 5. Aplikasi Web
 
-Flask + HTML/CSS/JavaScript tanpa framework, dengan tema "meja resepsionis hotel":
+Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang disertakan di `app/static/js/vendor/`). Tampilannya abu-abu es dan kaca dengan menu gelap mengambang, di atas video hotel berkabut:
 
 | Halaman | Isi |
 |---|---|
-| **Lobi (intro)** | Fasad hotel beranimasi: 168 jendela = 168 booking test asli, disinari pemindai lalu diwarnai menurut peluang batal FFNN |
-| **Rak kunci (model)** | Pilih XGBoost, FFNN, atau TabNet dari rak kunci kamar (klik, panah keyboard, usap di HP, Enter); kartu identitas model |
-| **Meja resepsionis (prediksi)** | Kartu registrasi interaktif, meteran jarum peluang batal, saran tindakan, faktor SHAP, grafik what-if, contoh booking asli, demo otomatis |
+| **Lobi (intro)** | Gedung hotel wireframe 3D di tengah jaring segitiga: 168 jendela = 168 booking test asli, terbang menyusun gedung lalu diwarnai menurut peluang batal FFNN; gedung bisa diseret, jendela bisa diarahkan untuk melihat bookingnya |
+| **Pilih model** | XGBoost, FFNN, dan TabNet sebagai cakram 3D (seret, panah keyboard, tombol, Enter) dengan tabel spesifikasi dan metrik test |
+| **Meja resepsionis (prediksi)** | Formulir booking, angka peluang batal dengan skala zona, saran tindakan, faktor SHAP, grafik what-if, contoh booking asli, demo otomatis |
 | **Night audit (evaluasi)** | Tabel perbandingan, ROC/PR, confusion matrix, error analysis per segmen, kesalahan paling yakin + SHAP, penggeser ambang biaya, kalibrasi, kurva training |
 | **Arsip data** | Sumber dataset, kolom yang dibuang dan alasannya, pembagian data |
 
-Pindah halaman memakai transisi pintu lift; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
+Pindah halaman memakai dua panel kaca yang menutup lalu membuka; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
 
 **API:** `GET /api/models`, `GET /api/form`, `GET /api/contoh`, `GET /api/fasad`, `GET /api/evaluation`, `POST /api/predict`, `POST /api/explain`, `POST /api/whatif`. Input yang tidak valid dibalas 422 beserta pesan per field.
 
-Setiap lantai punya video latar hotel (Lobi: neon hotel malam, Model: koridor kamar, Prediksi: bel resepsionis, Evaluasi: kamar hotel, Data: kota malam). Klip diambil dari [Mixkit](https://mixkit.co/free-stock-video/hotel/) (gratis di bawah Mixkit License), lalu diwarnai ulang, dibuat berputar mulus, dan dikecilkan ke 720p tanpa suara (total ±3,4 MB) di `app/static/video/`. Jika pengguna menyalakan "kurangi gerakan", video berhenti dan hanya gambar diamnya yang tampil.
+Setiap lantai punya video latar hotel (Lobi: neon hotel malam, Model: koridor kamar, Prediksi: bel resepsionis, Evaluasi: kamar hotel, Data: kota malam). Klip diambil dari [Mixkit](https://mixkit.co/free-stock-video/hotel/) (gratis di bawah Mixkit License), lalu dibuat hitam-putih berkabut, berputar mulus, dan dikecilkan ke 720p tanpa suara (total ±3,4 MB) di `app/static/video/`. Jika pengguna menyalakan "kurangi gerakan", video berhenti dan hanya gambar diamnya yang tampil.
 
 ## 6. Link Live Demo
 

@@ -1,69 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Malam ini, kamar mana yang akan kosong?{% endblock %}
-{% block body_class %}gelap{% endblock %}
 {% block head %}
 <style>
-.intro { min-height: calc(100vh - 114px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: transparent; border-bottom: 2px solid #fff; }
-.intro .kiri { background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.35)); padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; border-right: 2px solid #fff; }
-.intro h1 { font-size: clamp(48px, 6.2vw, 96px); font-stretch: 125%; line-height: .92; letter-spacing: -.03em; }
-.intro p { margin: 0; font-size: 18px; line-height: 1.55; color: #CFCFCF; max-width: 46ch; }
-.statistik { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: end; border-top: 2px solid #fff; padding-top: 22px; }
-.legenda { display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: #E6E6E6; }
-.legenda span { display: flex; align-items: center; gap: 10px; }
-.legenda i { width: 14px; height: 18px; display: inline-block; }
-.aksi { display: grid; grid-template-columns: 1fr 1fr; }
-.gedung-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 40px 32px 0; min-width: 0; background: transparent; }
-.neon { font-family: var(--display); font-weight: 900; font-stretch: 125%; font-size: clamp(30px, 3.4vw, 48px); letter-spacing: .1em; color: #FFF2C2; text-shadow: 0 0 12px #FFB238, 0 0 30px #FFB238; margin-bottom: 12px; animation: neon 1.6s steps(1) .2s both; }
-.gedung { width: min(560px, 100%); background: #0F2725; padding: 26px 28px 0; box-shadow: 0 0 0 2px #1C3E3B; position: relative; overflow: hidden; }
-.jendela-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 9px 7px; position: relative; }
-.jendela { aspect-ratio: 3 / 4; border-radius: 0; background: #F2CF7A; box-shadow: 0 0 10px rgba(242, 207, 122, .35); position: relative; border: 0; padding: 0; cursor: pointer; animation: nyala .5s ease-out both; }
-.jendela i { position: absolute; inset: 0; animation: warnai .35s ease-out both; }
-.jendela.hi i { animation: warnai .35s ease-out both, kedip 2.4s ease-in-out 5.2s infinite; }
-.jendela:hover, .jendela:focus-visible { transform: scale(1.25); z-index: 2; }
-.sinar { position: absolute; left: -30px; right: -30px; top: 0; height: 44px; background: linear-gradient(transparent, rgba(110, 230, 200, .55) 50%, transparent); mix-blend-mode: screen; pointer-events: none; opacity: 0; animation: pindai 2.6s cubic-bezier(.45, 0, .55, 1) 1.9s both; }
-.pintu-masuk { height: 84px; margin-top: 22px; display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
-.pintu-masuk div { width: 64px; height: 76px; border-radius: 32px 32px 0 0; background: #F2CF7A; box-shadow: 0 0 24px rgba(242, 207, 122, .5); }
-.trotoar { width: 100%; height: 10px; background: #1C3E3B; }
-.tip { position: fixed; z-index: 5; pointer-events: none; background: #fff; color: #000; border: 2px solid #000; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; transition: opacity .15s; max-width: 240px; }
+.intro { position: relative; min-height: calc(100vh - 96px); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 clamp(16px, 4vw, 56px) clamp(24px, 6vh, 64px); }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
+.intro .judul { position: relative; z-index: 2; max-width: min(640px, 52vw); pointer-events: none; }
+.intro .judul > * { pointer-events: auto; }
+.intro h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: .95; letter-spacing: -.05em; }
+.intro p { margin: 18px 0 0; font-size: 18px; max-width: 46ch; color: #22262B; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 999px; padding: 7px 13px; font-size: 14.5px; font-weight: 500; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.aksi .btn { min-width: 200px; }
+.hud { position: absolute; z-index: 2; right: clamp(16px, 4vw, 56px); top: 24px; text-align: right; color: #2A2E34; line-height: 1.85; }
+.hud b { font-weight: 500; color: var(--tinta); }
+.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--tinta); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; opacity: 0; transition: opacity .15s; max-width: 240px; }
 .tip.ada { opacity: 1; }
-@keyframes nyala { from { background: #132E2C; box-shadow: none; } }
-@keyframes warnai { from { opacity: 0; } }
-@keyframes kedip { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-@keyframes pindai { from { transform: translateY(-44px); opacity: 1; } 90% { opacity: 1; } to { transform: translateY(var(--tinggi-gedung, 470px)); opacity: 0; } }
-@keyframes neon { 0%, 8%, 12%, 40% { opacity: .15; } 10%, 14%, 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .jendela, .jendela i, .jendela.hi i, .neon { animation: none; } .sinar { display: none; } }
-@media (max-width: 900px) { .intro { grid-template-columns: 1fr; } .intro .kiri { border-right: 0; border-top: 2px solid #fff; padding: 28px 16px; order: 2; } .gedung-wrap { order: 1; padding: 24px 16px 0; } .jendela-grid { gap: 6px 5px; } .gedung { padding: 18px 16px 0; } .aksi { grid-template-columns: 1fr; } .statistik { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 900px) { .intro { min-height: calc(100vh - 132px); } .intro .judul { max-width: none; } .hud { display: none; } .intro p { font-size: 16px; } .aksi .btn { flex: 1; min-width: 0; } }
 </style>
 {% endblock %}
 {% block content %}
-<section class="intro">
-  <div class="kiri">
-    <div style="display:flex;flex-direction:column;gap:24px">
-      <h1>Malam ini, kamar mana yang akan kosong?</h1>
-      <p>Setiap jendela adalah satu booking asli dari data test 2017. Sinar pemindai membaca tiap lantai, lalu jendela diberi warna sesuai peluang batal menurut FFNN. Arahkan kursor ke jendela untuk melihat bookingnya.</p>
-    </div>
-    <div class="statistik">
-      <div><div class="angka" id="hitung" style="font-size:132px;color:var(--merah)">0</div><div class="ket" id="hitung-ket" style="margin-top:8px">dari 168 kamar berisiko tinggi kosong</div></div>
-      <div class="legenda" id="legenda">
-        <span><i style="background:#F2CF7A"></i>rendah, di bawah 30%</span>
-        <span><i style="background:#E89A3C"></i>sedang, 30–60%</span>
-        <span><i style="background:#EF5F4C"></i>tinggi, di atas 60%</span>
-      </div>
+<section class="intro" aria-labelledby="h-intro">
+  <canvas id="gl" role="img" aria-label="Gedung hotel 3D: 168 jendela, masing-masing satu booking dari data test, diwarnai menurut peluang batal"></canvas>
+  <div class="hud mono" aria-hidden="true">
+    <div>BOOKING_DIPINDAI: <b id="d-n">0</b>/<span id="d-total">168</span></div>
+    <div>MODEL: <b>FFNN ▸ ONLINE</b></div>
+    <div>DATA_TEST: <b>MEI–AGT 2017</b></div>
+    <div>SERET: <b>PUTAR GEDUNG</b></div>
+  </div>
+  <div class="judul">
+    <h1 id="h-intro">Malam ini, kamar mana yang akan kosong?</h1>
+    <p>Setiap jendela gedung ini adalah satu booking asli dari data test 2017, diwarnai menurut peluang batal dari FFNN. Seret untuk memutar gedung, arahkan ke jendela untuk melihat bookingnya.</p>
+    <div class="chips" id="legenda">
+      <span class="chip"><i style="background:var(--merah)"></i><b id="n-tinggi">0</b> berisiko tinggi, di atas 60%</span>
+      <span class="chip"><i style="background:var(--kuning)"></i><b id="n-sedang">0</b> sedang, 30–60%</span>
+      <span class="chip"><i style="background:#fff;box-shadow:inset 0 0 0 1px #9aa"></i><b id="n-rendah">0</b> rendah, di bawah 30%</span>
     </div>
     <div class="aksi">
       <a href="/model" class="btn btn-emas">Masuk</a>
       <a href="/prediksi" class="btn btn-garis">Lewati intro</a>
     </div>
   </div>
-  <div class="gedung-wrap" aria-label="Fasad hotel: 168 booking sebagai jendela">
-    <div class="neon" aria-hidden="true">STAYGUARD</div>
-    <div class="gedung">
-      <div class="jendela-grid" id="grid"></div>
-      <div class="pintu-masuk" aria-hidden="true"><div></div><div></div></div>
-    </div>
-    <div class="trotoar" aria-hidden="true"></div>
-  </div>
   <div class="tip" id="tip" role="status"></div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/intro.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/vendor/three.min.js') }}"></script><script src="{{ url_for('static', filename='js/intro.js') }}"></script>{% endblock %}

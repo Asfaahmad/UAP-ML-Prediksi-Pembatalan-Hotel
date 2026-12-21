@@ -1,69 +1,132 @@
-/* Rak kunci model. */
+/* Pilih model: tiga cakram 3D (ala A24). Seret, panah kiri/kanan, atau tombol di bawah. Enter membuka prediksi. */
 (async function () {
   const GAYA = {
-    xgb: { short: 'XGB', kamar: 'Kamar 101', bg: '#2E6FB8', ink: '#F3F5F1',
+    xgb: { nama: 'XGBoost', kamar: '101', warna: ['#2B3440', '#8FA3B8'], param: 'SIMPUL POHON',
       desc: 'Kumpulan pohon keputusan yang dibangun bertahap; tiap pohon memperbaiki kesalahan pohon sebelumnya. Dipakai sebagai pembanding (baseline).',
-      arsitektur: 'Input: 18 fitur numerik + one-hot 11 kolom kategori (118 kolom). Gradient boosting, early stopping pada data validasi.',
-      param: 'Simpul pohon' },
-    ffnn: { short: 'FFNN', kamar: 'Kamar 102', bg: '#C8A04A', ink: '#10302D',
+      arsitektur: 'Input 18 fitur numerik + one-hot 11 kolom kategori (118 kolom). Gradient boosting, early stopping pada data validasi.' },
+    ffnn: { nama: 'FFNN', kamar: '102', warna: ['#1B1F24', '#C9F24D'], param: 'PARAMETER',
       desc: 'Jaringan saraf maju. Tiap kolom kategori (negara, agen, segmen…) diubah menjadi vektor embedding, digabung dengan fitur numerik, lalu masuk lapisan neuron.',
-      arsitektur: 'Embedding per kategori → Linear → BatchNorm → ReLU → Dropout (diulang) → 1 neuron sigmoid. Loss BCE, optimizer AdamW, early stopping.',
-      param: 'Parameter' },
-    tabnet: { short: 'TabNet', kamar: 'Kamar 103', bg: '#3A9C82', ink: '#F3F5F1',
+      arsitektur: 'Embedding per kategori → Linear → BatchNorm → ReLU → Dropout (diulang) → 1 neuron sigmoid. Loss BCE, optimizer AdamW, early stopping.' },
+    tabnet: { nama: 'TabNet', kamar: '103', warna: ['#30282A', '#FF8A6B'], param: 'PARAMETER',
       desc: 'Jaringan dengan attention bertahap: di tiap langkah keputusan, sebuah mask memilih fitur mana yang dilihat. Mask itu juga menjadi penjelasan bawaan.',
-      arsitektur: 'Feature transformer + attentive transformer dengan sparsemax, beberapa decision step, Ghost BatchNorm. Kategori lewat embedding.',
-      param: 'Parameter' },
+      arsitektur: 'Feature transformer + attentive transformer dengan sparsemax, beberapa decision step, Ghost BatchNorm. Kategori lewat embedding.' },
   };
   const list = await SG.muatModel();
   let sel = Math.max(0, list.findIndex((m) => m.key === SG.model()));
-  const wadah = document.getElementById('rak');
-  wadah.innerHTML = list.map((m, i) => {
-    const g = GAYA[m.key];
-    return `<button class="kunci" role="radio" data-i="${i}" aria-label="${m.name}">
-      <span class="atas"><span>${g.kamar}</span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.2" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
-      <span class="no"><span>${g.kamar.replace('Kamar ', '')}</span></span>
-      <span class="nama">${g.short === 'XGB' ? 'XGBoost' : g.short}</span></button>`;
-  }).join('');
-  const kunci = [...wadah.children];
+  const $ = (id) => document.getElementById(id);
+  const pil = $('pil');
+  pil.innerHTML = list.map((m, i) => `<button type="button" role="radio" data-i="${i}">${GAYA[m.key].nama}</button>`).join('');
+  const tombol = [...pil.children];
 
-  function tampil(ayun) {
+  function tampil() {
     const m = list[sel], g = GAYA[m.key];
-    kunci.forEach((k, i) => {
-      k.setAttribute('aria-pressed', String(i === sel));
-      k.setAttribute('aria-checked', String(i === sel));
-      k.tabIndex = i === sel ? 0 : -1;
-    });
-    if (ayun && !SG.reduce()) { const n = kunci[sel].querySelector('.no span'); n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
-    document.getElementById('kartu').innerHTML = `
-      <div><div style="font-weight:900;font-stretch:115%;font-size:30px;line-height:1.05">${m.name}</div><div style="font-size:15px;color:var(--abu);margin-top:8px">${g.desc}</div></div>
-      <div><div class="lbl">ROC-AUC test</div><div class="nil" data-n="${m.roc_auc}">0</div></div>
-      <div><div class="lbl">F1 kelas batal</div><div class="nil" data-n="${m.f1}">0</div></div>
-      <div><div class="lbl">${g.param}</div><div class="nil">${SG.id(m.n_params)}</div></div>
-      <div><div class="lbl">Ukuran file, waktu per booking</div><div class="nil" style="font-size:30px">${SG.id(m.size_kb)} KB, ${SG.id(m.infer_ms)} ms</div></div>`;
-    document.querySelectorAll('#kartu [data-n]').forEach((el) => SG.hitung(el, +el.dataset.n, { ms: 700, fmt: (v) => SG.id(v, 3) }));
-    document.getElementById('detail').innerHTML = `
-      <div><b>Arsitektur</b>${g.arsitektur}</div>
-      <div><b>Hasil di data test</b> Recall batal ${SG.id(m.recall, 3)}, precision ${SG.id(m.precision, 3)}, akurasi ${SG.id(m.accuracy * 100, 1)}%, Brier ${SG.id(m.brier, 3)}.</div>
-      <div><b>Waktu prediksi terakhir di server ini</b> ${m.last_ms != null ? SG.id(m.last_ms, 1) + ' ms' : 'belum ada, coba di halaman Prediksi'}.</div>`;
-    const a = document.getElementById('pakai');
+    tombol.forEach((b, i) => { b.setAttribute('aria-checked', String(i === sel)); b.tabIndex = i === sel ? 0 : -1; });
+    $('kamar').textContent = `KAMAR ${g.kamar}`;
+    $('nama').textContent = m.name;
+    $('desk').textContent = g.desc;
+    $('arsi').textContent = g.arsitektur;
+    $('spek').innerHTML = [
+      ['ROC-AUC TEST', SG.id(m.roc_auc, 3)], ['F1 KELAS BATAL', SG.id(m.f1, 3)],
+      ['RECALL / PRECISION', `${SG.id(m.recall, 3)} / ${SG.id(m.precision, 3)}`],
+      ['AKURASI', SG.id(m.accuracy * 100, 1) + '%'], ['BRIER', SG.id(m.brier, 3)],
+      [g.param, SG.id(m.n_params)], ['UKURAN, WAKTU', `${SG.id(m.size_kb)} KB, ${SG.id(m.infer_ms)} ms`],
+    ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+    const a = $('pakai');
     a.href = SG.url('/prediksi?model=' + m.key);
-    a.textContent = `Pakai ${g.short} untuk prediksi`;
+    a.textContent = `Pakai ${g.nama}`;
     SG.simpan('model', m.key);
     SG.perbaruiChip();
+    if (cakram[sel]) cakram[sel].userData.putar += Math.PI * 2;
   }
-  const ganti = (i) => { sel = (i + list.length) % list.length; tampil(true); };
-  kunci.forEach((k, i) => k.addEventListener('click', () => { if (i === sel) SG.pergi(SG.url('/prediksi?model=' + list[sel].key)); else ganti(i); }));
-  document.getElementById('kiri').onclick = () => ganti(sel - 1);
-  document.getElementById('kanan').onclick = () => ganti(sel + 1);
+  const ganti = (i) => { sel = (i + list.length) % list.length; tampil(); };
+  pil.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ganti(+b.dataset.i); });
   document.addEventListener('keydown', (e) => {
     if (e.target.closest('input, select, textarea')) return;
-    if (e.key === 'ArrowLeft') { ganti(sel - 1); kunci[sel].focus(); }
-    if (e.key === 'ArrowRight') { ganti(sel + 1); kunci[sel].focus(); }
+    if (e.key === 'ArrowLeft') { ganti(sel - 1); tombol[sel].focus(); }
+    if (e.key === 'ArrowRight') { ganti(sel + 1); tombol[sel].focus(); }
     if (e.key === 'Enter' && !e.target.closest('a, button')) SG.pergi(SG.url('/prediksi?model=' + list[sel].key));
   });
-  let x0 = null;
-  const rak = document.getElementById('rak');
-  rak.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-  rak.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) ganti(sel + (e.clientX < x0 ? 1 : -1)); x0 = null; });
-  tampil(true);
+
+  // ---------- cakram 3D ----------
+  const cv = $('gl');
+  const cakram = [];
+  if (window.THREE) {
+    const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    R.setPixelRatio(Math.min(devicePixelRatio, 2));
+    R.setClearColor(0x000000, 0);
+    const S = new THREE.Scene();
+    const C = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+    S.add(new THREE.AmbientLight('#fff', 1.2));
+    const dl = new THREE.DirectionalLight('#fff', 2);
+    dl.position.set(6, 10, 8);
+    S.add(dl);
+    const label = (key) => {
+      const g = GAYA[key], k = document.createElement('canvas');
+      k.width = k.height = 1024;
+      const x = k.getContext('2d');
+      const gr = x.createLinearGradient(0, 0, 1024, 1024);
+      gr.addColorStop(0, g.warna[0]); gr.addColorStop(1, g.warna[1]);
+      x.fillStyle = gr; x.beginPath(); x.arc(512, 512, 512, 0, 7); x.fill();
+      x.globalAlpha = 0.18; x.strokeStyle = '#fff'; x.lineWidth = 1;
+      for (let i = 0; i < 60; i++) { x.beginPath(); x.arc(512, 512, 180 + i * 5.5, 0, 7); x.stroke(); }
+      x.globalAlpha = 1; x.fillStyle = '#fff'; x.textAlign = 'center';
+      x.font = '600 150px "Inter Tight", sans-serif'; x.fillText(g.nama, 512, 330);
+      x.font = '500 46px "JetBrains Mono", monospace'; x.fillText(`KAMAR ${g.kamar}  ·  STAYGUARD`, 512, 780);
+      x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(512, 512, 92, 0, 7); x.fill();
+      x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 10;
+      x.beginPath(); x.arc(512, 512, 170, 0, 7); x.stroke();
+      const t = new THREE.CanvasTexture(k);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
+    const rak = new THREE.Group();
+    S.add(rak);
+    list.forEach((m) => {
+      const g = new THREE.Group();
+      const muka = new THREE.Mesh(new THREE.CircleGeometry(3, 96), new THREE.MeshStandardMaterial({ map: label(m.key), transparent: true, roughness: 0.35, metalness: 0.25 }));
+      const blk = new THREE.Mesh(new THREE.RingGeometry(0.27, 3, 96), new THREE.MeshStandardMaterial({ color: '#D9DEE4', roughness: 0.15, metalness: 0.9, side: THREE.BackSide }));
+      const tepi = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.05, 96, 1, true), new THREE.MeshStandardMaterial({ color: '#EEF1F4', metalness: 0.8, roughness: 0.2 }));
+      tepi.rotation.x = Math.PI / 2;
+      g.add(muka, blk, tepi);
+      g.userData = { putar: 0, key: m.key };
+      rak.add(g);
+      cakram.push(g);
+    });
+    document.fonts.ready.then(() => cakram.forEach((g) => { g.children[0].material.map = label(g.userData.key); g.children[0].material.needsUpdate = true; }));
+
+    const miring = { x: 0, y: 0 };
+    let x0 = null;
+    cv.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) ganti(sel + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+    addEventListener('pointermove', (e) => { miring.x = e.clientX / innerWidth - 0.5; miring.y = e.clientY / innerHeight - 0.5; });
+    const ukuran = () => { R.setSize(innerWidth, innerHeight, false); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); };
+    addEventListener('resize', ukuran);
+    ukuran();
+    const diam = SG.reduce();
+    let tampak = true;
+    document.addEventListener('visibilitychange', () => { tampak = !document.hidden; if (tampak) requestAnimationFrame(frame); });
+    function frame(now) {
+      if (!tampak) return;
+      const sempit = innerWidth < 900;
+      C.position.set(miring.x * 1.5, -miring.y * 1.5, sempit ? 20 : 11.5);
+      C.lookAt(0, 0, 0);
+      rak.position.set(sempit ? 0 : 3.4, sempit ? -4.6 : -0.4, 0);
+      cakram.forEach((g, i) => {
+        const d = i - sel;
+        const x = sempit ? d * 5.2 : d > 0 ? d * 7.2 : d * 22, z = -Math.abs(d) * 3;
+        g.position.x += (x - g.position.x) * 0.08;
+        g.position.z += (z - g.position.z) * 0.08;
+        g.position.y = diam ? 0 : Math.sin(now / 1200 + i) * 0.12;
+        g.userData.putar *= diam ? 0 : 0.94;
+        g.rotation.y = -d * 0.55 + miring.x * 0.5 + g.userData.putar;
+        g.rotation.x = -0.18 + miring.y * 0.4;
+        const s = d === 0 ? 1 : 0.78;
+        g.scale.setScalar(g.scale.x + (s - g.scale.x) * 0.1);
+      });
+      R.render(S, C);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  tampil();
 })();

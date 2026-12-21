@@ -1,47 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Ambil kunci model{% endblock %}
+{% block title %}Pilih model{% endblock %}
 {% block head %}
 <style>
-.rak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 2px solid #000; touch-action: pan-y; }
-.kunci { background: transparent; border: 0; border-right: 2px solid #000; padding: 28px 32px; text-align: left; cursor: pointer; color: #000; font: inherit; display: flex; flex-direction: column; gap: 18px; min-height: 340px; transition: background .2s; }
-.kunci:last-child { border-right: 0; }
-.kunci:hover { background: #EAEBE6; }
-.kunci .atas { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; font-weight: 700; font-size: 16px; }
-.kunci .no { font-weight: 900; font-stretch: 125%; font-size: clamp(50px, 11vw, 176px); line-height: .8; letter-spacing: -.05em; overflow: hidden; }
-.kunci .no span { display: inline-block; }
-.kunci .nama { font-weight: 900; font-stretch: 115%; font-size: 30px; line-height: 1; margin-top: auto; }
-.kunci[aria-pressed="true"] { background: var(--kuning); }
-.kunci[aria-pressed="true"] .no span { animation: geser .6s cubic-bezier(.2, 1, .3, 1) both; }
-.kartu-id { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); border-bottom: 2px solid #000; }
-.kartu-id > div { padding: 22px 26px; border-right: 2px solid #000; }
-.kartu-id > div:last-child { border-right: 0; }
-.kartu-id .lbl { font-size: 14px; font-weight: 600; color: var(--abu); }
-.kartu-id .nil { font-weight: 900; font-stretch: 120%; font-size: 40px; line-height: 1.05; margin-top: 6px; }
-.detail-model { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 2px solid #000; font-size: 16px; line-height: 1.55; }
-.detail-model > div { padding: 22px 26px; border-right: 2px solid #000; }
-.detail-model > div:last-child { border-right: 0; }
-.detail-model b { display: block; font-stretch: 112%; font-size: 18px; margin-bottom: 6px; }
-.bawah-model { display: grid; grid-template-columns: 80px 80px minmax(0, 1fr); align-items: stretch; }
-.bawah-model .panah { width: 80px; border: 0; border-right: 2px solid #000; background: transparent; cursor: pointer; display: grid; place-items: center; }
-.bawah-model .panah:hover { background: #EAEBE6; }
-@media (prefers-reduced-motion: reduce) { .kunci[aria-pressed="true"] .no span { animation: none; } }
-@media (max-width: 900px) { .bawah-model { grid-template-columns: 64px 64px minmax(0, 1fr); } .bawah-model .panah { width: 64px; } .bawah-model .btn { justify-self: stretch !important; } .bawah-model .btn { min-width: 0 !important; } .kunci { padding: 18px 14px; min-height: 220px; } .kunci .nama { font-size: 20px; } .kartu-id, .detail-model { grid-template-columns: 1fr 1fr; } .kartu-id > div:first-child { grid-column: 1 / -1; } .kartu-id > div, .detail-model > div { border-bottom: 2px solid #000; } .detail-model { grid-template-columns: 1fr; } }
+.panggung { position: relative; min-height: calc(100vh - 96px); padding: 8px clamp(16px, 4vw, 56px) 120px; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
+.info { position: relative; z-index: 2; width: min(440px, 100%); display: flex; flex-direction: column; gap: 14px; }
+.info .kecil { color: #2A2E34; }
+.info h1 { font-size: clamp(48px, 6vw, 84px); line-height: .92; letter-spacing: -.05em; }
+.info .desk { margin: 0; color: #22262B; max-width: 42ch; }
+.spek { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); border-top: 1px solid rgba(17,19,22,.35); }
+.spek dt, .spek dd { margin: 0; padding: 9px 0; border-bottom: 1px solid rgba(17,19,22,.35); }
+.spek dt { font-family: var(--mono); font-size: 11.5px; color: #3A3F46; padding-right: 18px; display: flex; align-items: center; }
+.spek dd { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.arsi { font-size: 14.5px; color: #2A2E34; margin: 0; }
+.pil { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.pil button { font: 600 15px var(--teks); border: 0; background: none; color: #5A616A; padding: 12px 18px; border-radius: 10px; cursor: pointer; min-height: 44px; }
+.pil button[aria-checked="true"] { background: var(--tinta); color: #fff; }
+.pakai { position: fixed; z-index: 5; right: clamp(16px, 4vw, 56px); bottom: 24px; }
+.petunjuk { position: absolute; z-index: 2; right: clamp(16px, 4vw, 56px); top: 16px; color: #2A2E34; }
+@media (max-width: 900px) {
+  .panggung { min-height: calc(100vh - 132px); padding-bottom: 150px; }
+  .info h1 { font-size: 44px; }
+  .info .desk, .arsi, .petunjuk { display: none; }
+  .spek { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 14px; padding: 2px 14px; border-top: 0; }
+  .spek dt, .spek dd { padding: 6px 0; }
+  .spek dt:nth-last-of-type(1), .spek dd:nth-last-of-type(1) { border-bottom: 0; }
+  .pakai { left: 12px; right: 12px; bottom: 84px; }
+  .pil { bottom: 16px; }
+}
 </style>
 {% endblock %}
 {% block content %}
-<div class="wadah">
-  <div class="judul-bagian">
-    <h1>Ambil kunci model</h1>
-    <p>Klik pelat kamar, tekan panah kiri atau kanan, atau usap di HP. Enter membuka meja resepsionis dengan model itu.</p>
+<div class="panggung">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="petunjuk mono" aria-hidden="true">SERET CAKRAM / ← → / ENTER</div>
+  <div class="info" aria-live="polite">
+    <span class="kecil mono" id="kamar">KAMAR 102</span>
+    <h1 id="nama">Pilih model</h1>
+    <p class="desk" id="desk"></p>
+    <dl class="spek" id="spek"></dl>
+    <p class="arsi" id="arsi"></p>
   </div>
-  <div class="rak" id="rak" role="radiogroup" aria-label="Pilih model"><div id="kunci" style="display:contents"></div></div>
-  <div class="kartu-id" id="kartu" aria-live="polite"></div>
-  <div class="detail-model" id="detail"></div>
-  <div class="bawah-model">
-    <button class="panah" id="kiri" aria-label="Model sebelumnya" style="grid-column:1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.2" aria-hidden="true"><path d="M21 12H5M11 5l-7 7 7 7"/></svg></button>
-    <button class="panah" id="kanan" aria-label="Model berikutnya" style="grid-column:2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.2" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7"/></svg></button>
-    <a class="btn btn-gelap" id="pakai" href="/prediksi" style="grid-column:3;justify-self:end;min-width:380px">Pakai model ini untuk prediksi</a>
-  </div>
+  <div class="pil" id="pil" role="radiogroup" aria-label="Pilih model"></div>
+  <a class="btn btn-emas pakai" id="pakai" href="/prediksi">Pakai model ini</a>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/model.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/vendor/three.min.js') }}"></script><script src="{{ url_for('static', filename='js/model.js') }}"></script>{% endblock %}

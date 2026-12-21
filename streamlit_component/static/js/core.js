@@ -6,7 +6,7 @@
 
   SG.LANTAI = {
     '/': ['L', 'Lobi'],
-    '/model': ['1', 'Rak kunci model'],
+    '/model': ['1', 'Pilih model'],
     '/prediksi': ['2', 'Meja resepsionis'],
     '/evaluasi': ['3', 'Night audit'],
     '/data': ['4', 'Arsip data'],
@@ -121,8 +121,8 @@
     const m = list.find((x) => x.key === SG.model()) || list[0];
     const no = { xgb: '101', ffnn: '102', tabnet: '103' }[m.key];
     const last = ms ?? m.last_ms;
-    chip.querySelector('b').textContent = `${m.key === 'xgb' ? 'XGBoost' : m.key === 'ffnn' ? 'FFNN' : 'TabNet'}, kamar ${no}`;
-    chip.querySelector('em').textContent = `akurasi ${SG.id(m.accuracy * 100, 1)}%, ${SG.id(m.size_kb)} KB${last != null ? ', ' + SG.id(last, 0) + ' ms' : ''}`;
+    chip.querySelector('b').textContent = `${m.key === 'xgb' ? 'XGBoost' : m.key === 'ffnn' ? 'FFNN' : 'TabNet'} ▸ online`;
+    chip.querySelector('em').textContent = `kamar ${no}, akurasi ${SG.id(m.accuracy * 100, 1)}%${last != null ? ', ' + SG.id(last, 0) + ' ms' : ''}`;
     chip.title = `${SG.id(m.n_params)} parameter`;
   };
 

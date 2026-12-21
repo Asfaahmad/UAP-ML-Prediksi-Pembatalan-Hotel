@@ -52,7 +52,7 @@
     const blok = $('lvl-blok'), tinggi = p > 0.6;
     blok.style.background = p < 0.3 ? 'var(--hijau)' : p <= 0.6 ? 'var(--kuning)' : 'var(--merah)';
     blok.style.color = tinggi || p < 0.3 ? '#fff' : '#000';
-    blok.querySelectorAll('.lubang').forEach((r) => r.setAttribute('fill', p < 0.3 ? '#00A651' : p <= 0.6 ? '#FFD400' : '#E2231A'));
+    blok.querySelectorAll('.lubang').forEach((r) => r.setAttribute('fill', p < 0.3 ? '#3FB68B' : p <= 0.6 ? '#FFB547' : '#FF5A47'));
   }
 
   // ---------- prediksi ----------
@@ -99,7 +99,7 @@
       $('shap').innerHTML = top.map((f) => `<div class="faktor"><span>${f.label} <b>${f.nilai}</b></span>
         <span class="nilai">${f.shap >= 0 ? '+' : '−'}${SG.id(Math.abs(f.shap) * 100, 0)}</span>
         <div class="bar"><div class="isi-bar" data-s="${f.shap}" style="left:50%;background:${f.shap >= 0 ? 'var(--merah)' : 'var(--biru)'}"></div></div></div>`).join('') +
-        `<p class="pesan" style="margin:4px 0 0;border-top:2px solid #000;padding-top:10px">Faktor lain bersama-sama: ${sisa >= 0 ? '+' : '−'}${SG.id(Math.abs(sisa) * 100, 1)} poin. Satu poin = satu persen peluang batal.</p>`;
+        `<p class="pesan" style="margin:4px 0 0;border-top:1px solid var(--garis-c);padding-top:10px">Faktor lain bersama-sama: ${sisa >= 0 ? '+' : '−'}${SG.id(Math.abs(sisa) * 100, 1)} poin. Satu poin = satu persen peluang batal.</p>`;
       requestAnimationFrame(() => $('shap').querySelectorAll('.isi-bar').forEach((b, i) => {
         const s = +b.dataset.s, w = Math.abs(s) / maks * 50;
         setTimeout(() => { b.style.width = w + '%'; b.style.left = s >= 0 ? '50%' : (50 - w) + '%'; }, SG.reduce() ? 0 : i * 60);
@@ -118,8 +118,8 @@
       const cur = Math.min(hi, Math.max(lo, +booking[fitur]));
       const curP = pctSekarang;
       $('wi').innerHTML = `
-        <rect x="46" y="${Y(1)}" width="380" height="${Y(0.6) - Y(1)}" fill="#E2231A" opacity=".1"/>
-        <rect x="46" y="${Y(0.6)}" width="380" height="${Y(0.3) - Y(0.6)}" fill="#FFD400" opacity=".18"/>
+        <rect x="46" y="${Y(1)}" width="380" height="${Y(0.6) - Y(1)}" fill="#FF5A47" opacity=".1"/>
+        <rect x="46" y="${Y(0.6)}" width="380" height="${Y(0.3) - Y(0.6)}" fill="#FFB547" opacity=".18"/>
         <line x1="46" y1="20" x2="46" y2="196" stroke="#000" stroke-width="2"/><line x1="46" y1="196" x2="426" y2="196" stroke="#000" stroke-width="2"/>
         ${[0.3, 0.6].map((p) => `<text x="8" y="${Y(p) + 4}" fill="#000" font-size="12" font-weight="600">${p * 100}%</text>`).join('')}
         <text x="46" y="216" fill="#000" font-size="12" font-weight="600">${SG.id(lo)}</text><text x="426" y="216" fill="#000" font-size="12" font-weight="600" text-anchor="end">${SG.id(hi)} ${cfg.unit}</text>
