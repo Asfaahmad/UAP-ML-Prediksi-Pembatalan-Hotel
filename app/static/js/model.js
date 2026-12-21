@@ -18,7 +18,7 @@
   pil.innerHTML = list.map((m, i) => `<button type="button" role="radio" data-i="${i}">${GAYA[m.key].nama}</button>`).join('');
   const tombol = [...pil.children];
 
-  function tampil() {
+  function tampil(putar = true) {
     const m = list[sel], g = GAYA[m.key];
     tombol.forEach((b, i) => { b.setAttribute('aria-checked', String(i === sel)); b.tabIndex = i === sel ? 0 : -1; });
     $('kamar').textContent = `KAMAR ${g.kamar}`;
@@ -36,7 +36,7 @@
     a.textContent = `Pakai ${g.nama}`;
     SG.simpan('model', m.key);
     SG.perbaruiChip();
-    if (cakram[sel]) cakram[sel].userData.putar += Math.PI * 2;
+    if (putar && cakram[sel]) cakram[sel].userData.putar += Math.PI * 2;
   }
   const ganti = (i) => { sel = (i + list.length) % list.length; tampil(); };
   pil.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ganti(+b.dataset.i); });
@@ -89,6 +89,7 @@
       tepi.rotation.x = Math.PI / 2;
       g.add(muka, blk, tepi);
       g.userData = { putar: 0, key: m.key };
+      g.position.set(14 + cakram.length * 4, 0, -2);
       rak.add(g);
       cakram.push(g);
     });
@@ -114,8 +115,8 @@
       cakram.forEach((g, i) => {
         const d = i - sel;
         const x = sempit ? d * 5.2 : d > 0 ? d * 7.2 : d * 22, z = -Math.abs(d) * 3;
-        g.position.x += (x - g.position.x) * 0.08;
-        g.position.z += (z - g.position.z) * 0.08;
+        g.position.x += (x - g.position.x) * (diam ? 1 : 0.07);
+        g.position.z += (z - g.position.z) * (diam ? 1 : 0.07);
         g.position.y = diam ? 0 : Math.sin(now / 1200 + i) * 0.12;
         g.userData.putar *= diam ? 0 : 0.94;
         g.rotation.y = -d * 0.55 + miring.x * 0.5 + g.userData.putar;
@@ -128,5 +129,5 @@
     }
     requestAnimationFrame(frame);
   }
-  tampil();
+  tampil(false);
 })();

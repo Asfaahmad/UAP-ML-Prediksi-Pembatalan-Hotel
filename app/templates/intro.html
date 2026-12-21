@@ -7,15 +7,15 @@
 .intro .judul { position: relative; z-index: 2; max-width: min(640px, 52vw); pointer-events: none; }
 .intro .judul > * { pointer-events: auto; }
 .intro h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: .95; letter-spacing: -.05em; }
-.intro p { margin: 18px 0 0; font-size: 18px; max-width: 46ch; color: #22262B; }
+.intro p { margin: 18px 0 0; font-size: 18px; max-width: 46ch; color: var(--abu); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.chip { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 999px; padding: 7px 13px; font-size: 14.5px; font-weight: 500; }
+.chip { display: inline-flex; gap: 8px; align-items: center; background: rgba(22,28,36,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 999px; padding: 7px 13px; font-size: 14.5px; font-weight: 500; }
 .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .aksi .btn { min-width: 200px; }
-.hud { position: absolute; z-index: 2; right: clamp(16px, 4vw, 56px); top: 24px; text-align: right; color: #2A2E34; line-height: 1.85; }
+.hud { position: absolute; z-index: 2; right: clamp(16px, 4vw, 56px); top: 24px; text-align: right; color: var(--abu-2); line-height: 1.85; }
 .hud b { font-weight: 500; color: var(--tinta); }
-.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--tinta); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; opacity: 0; transition: opacity .15s; max-width: 240px; }
+.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--tinta); color: var(--latar); padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; opacity: 0; transition: opacity .15s; max-width: 240px; }
 .tip.ada { opacity: 1; }
 @media (max-width: 900px) { .intro { min-height: calc(100vh - 132px); } .intro .judul { max-width: none; } .hud { display: none; } .intro p { font-size: 16px; } .aksi .btn { flex: 1; min-width: 0; } }
 </style>
@@ -35,7 +35,7 @@
     <div class="chips" id="legenda">
       <span class="chip"><i style="background:var(--merah)"></i><b id="n-tinggi">0</b> berisiko tinggi, di atas 60%</span>
       <span class="chip"><i style="background:var(--kuning)"></i><b id="n-sedang">0</b> sedang, 30–60%</span>
-      <span class="chip"><i style="background:#fff;box-shadow:inset 0 0 0 1px #9aa"></i><b id="n-rendah">0</b> rendah, di bawah 30%</span>
+      <span class="chip"><i style="background:#DDE8F5"></i><b id="n-rendah">0</b> rendah, di bawah 30%</span>
     </div>
     <div class="aksi">
       <a href="/model" class="btn btn-emas">Masuk</a>

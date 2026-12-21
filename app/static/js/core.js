@@ -1,4 +1,4 @@
-/* StayGuard — perilaku bersama: pintu lift, model terpilih, kartu model di kepala halaman. */
+/* StayGuard — perilaku bersama: transisi antarhalaman, model terpilih, info model di menu. */
 (function () {
   const SG = (window.SG = {});
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,37 +69,19 @@
     requestAnimationFrame(f);
   };
 
-  // ---------- pintu lift ----------
-  function pasangPintu() {
-    const p = document.createElement('div');
-    p.className = 'pintu';
-    p.setAttribute('aria-hidden', 'true');
-    p.innerHTML = '<div class="daun kiri"></div><div class="daun kanan"></div><div class="lantai"><b></b><span></span></div>';
-    document.body.appendChild(p);
-    const isi = (path) => {
-      const [no, nama] = SG.LANTAI[SG.halaman(path)] || ['?', 'StayGuard'];
-      p.querySelector('b').textContent = no;
-      p.querySelector('span').textContent = nama;
-    };
-    // datang dari halaman lain lewat pintu: mulai tertutup, lalu buka
-    let datang = null;
-    try { datang = sessionStorage.getItem('sg_pintu'); sessionStorage.removeItem('sg_pintu'); } catch (e) { /* abaikan */ }
-    if (datang && !SG.reduce()) {
-      isi(location.pathname);
-      p.classList.add('instan', 'tutup');
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        p.classList.remove('instan');
-        setTimeout(() => p.classList.remove('tutup'), 420);
-      }));
-    }
+  // ---------- pindah halaman ----------
+  // Peramban dengan view transition lintas halaman (Chrome, Edge, Safari baru) menganimasikan sendiri lewat CSS.
+  // Peramban lain memakai cadangan: isi halaman memudar kabur dulu, baru pindah.
+  function pasangTransisi() {
+    const vt = 'onpagereveal' in window;
+    if (!vt) document.documentElement.classList.add('vt-cadangan');
     SG.pergi = (href) => {
       const u = new URL(href, location.href);
-      if (SG.reduce() || u.origin !== location.origin) { location.href = u.href; return; }
-      isi(u.pathname);
-      p.classList.add('tutup');
-      try { sessionStorage.setItem('sg_pintu', '1'); } catch (e) { /* abaikan */ }
-      setTimeout(() => { location.href = u.href; }, 720);
+      if (vt || SG.reduce() || u.origin !== location.origin) { location.href = u.href; return; }
+      document.documentElement.classList.add('pergi');
+      setTimeout(() => { location.href = u.href; }, 360);
     };
+    if (vt) return;
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]');
       if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.hasAttribute('download')) return;
@@ -108,7 +90,7 @@
       e.preventDefault();
       SG.pergi(u.href);
     });
-    window.addEventListener('pageshow', (e) => { if (e.persisted) p.classList.remove('tutup'); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) document.documentElement.classList.remove('pergi'); });
   }
 
   // ---------- kartu model di kepala halaman ----------
@@ -131,7 +113,7 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    pasangPintu();
+    pasangTransisi();
     const kembali = document.querySelector('[data-kembali]');
     if (kembali) kembali.addEventListener('click', (e) => {
       e.preventDefault();

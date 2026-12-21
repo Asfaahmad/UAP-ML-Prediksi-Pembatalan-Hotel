@@ -19,7 +19,7 @@
   R.setPixelRatio(Math.min(devicePixelRatio, 2));
   R.setClearColor(0x000000, 0);
   const S = new THREE.Scene();
-  S.fog = new THREE.Fog('#9BA3AE', 18, 46);
+  S.fog = new THREE.Fog('#0B0F14', 20, 48);
   const C = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
   C.position.set(0, 2, 22);
 
@@ -40,8 +40,8 @@
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-    net.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#F4F6F8', transparent: true, opacity: 0.55 })));
-    net.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({ color: '#fff', size: 0.12 })));
+    net.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#9FB4CC', transparent: true, opacity: 0.4 })));
+    net.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({ color: '#C9F24D', size: 0.12 })));
   }
 
   // gedung
@@ -66,7 +66,7 @@
     k.position.set(0, -(L * H) / 2 - 0.9, D / 2 + 0.6);
     hotel.add(k);
   }
-  const WARNA = ['#F2F6FF', '#FFB547', '#FF5A47'];
+  const WARNA = ['#DDE8F5', '#FFC24B', '#FF5D5D'];
   const geo = new THREE.PlaneGeometry(lebar * 0.62, H * 0.6);
   const jendela = kamar.map((k, i) => {
     const r = Math.floor(i / K), c = i % K, lvl = tingkat(k.p);
@@ -80,7 +80,7 @@
     return m;
   });
   for (let r = 0; r < L; r++) for (let c = 0; c < 6; c++) [-1, 1].forEach((s) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry((D / 6) * 0.6, H * 0.6), new THREE.MeshBasicMaterial({ color: '#E3E8EF', transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry((D / 6) * 0.6, H * 0.6), new THREE.MeshBasicMaterial({ color: '#9FB4CC', transparent: true, opacity: 0.22, side: THREE.DoubleSide }));
     m.rotation.y = Math.PI / 2;
     m.position.set((s * W) / 2, (L * H) / 2 - H * (r + 0.5), -D / 2 + (D / 6) * (c + 0.5));
     hotel.add(m);
