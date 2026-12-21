@@ -43,24 +43,16 @@
   $('lt-range').addEventListener('input', (e) => { $(nama('lead_time')).value = e.target.value; jadwal(); });
   $(nama('lead_time')).addEventListener('input', (e) => { $('lt-range').value = e.target.value; });
 
-  // ---------- meteran ----------
-  const tick = [];
-  for (let i = 0; i <= 40; i++) {
-    const v = i / 40, a = Math.PI * (1 - v), big = i % 5 === 0, r2 = big ? 108 : 116;
-    tick.push(`<line data-v="${v}" x1="${(160 + 132 * Math.cos(a)).toFixed(1)}" y1="${(168 - 132 * Math.sin(a)).toFixed(1)}" x2="${(160 + r2 * Math.cos(a)).toFixed(1)}" y2="${(168 - r2 * Math.sin(a)).toFixed(1)}" stroke="#2A524D" stroke-width="${big ? 4 : 3}" stroke-linecap="round"/>`);
-  }
-  $('tick').innerHTML = tick.join('');
+  // ---------- angka besar + skala ----------
   let pctSekarang = 0;
   function meteran(p) {
-    $('jarum').style.transform = `rotate(${-90 + p * 180}deg)`;
-    $('tick').querySelectorAll('line').forEach((l, i) => {
-      const v = +l.dataset.v;
-      const warna = v <= p ? (v < 0.3 ? '#5DBB8A' : v <= 0.6 ? '#E7AE45' : '#EF7A66') : '#2A524D';
-      if (SG.reduce()) l.setAttribute('stroke', warna);
-      else setTimeout(() => l.setAttribute('stroke', warna), i * 14);
-    });
+    $('penanda').style.left = `calc(${(p * 100).toFixed(1)}% - 2px)`;
     SG.hitung($('pct'), p * 100, { dari: pctSekarang * 100, ms: 900 });
     pctSekarang = p;
+    const blok = $('lvl-blok'), tinggi = p > 0.6;
+    blok.style.background = p < 0.3 ? 'var(--hijau)' : p <= 0.6 ? 'var(--kuning)' : 'var(--merah)';
+    blok.style.color = tinggi || p < 0.3 ? '#fff' : '#000';
+    blok.querySelectorAll('.lubang').forEach((r) => r.setAttribute('fill', p < 0.3 ? '#00A651' : p <= 0.6 ? '#FFD400' : '#E2231A'));
   }
 
   // ---------- prediksi ----------
@@ -75,12 +67,9 @@
       const r = await SG.json('/api/predict', { model, booking });
       if (ini !== nomor) return;
       meteran(r.prob);
-      const lv = $('lvl');
-      lv.textContent = 'Risiko ' + r.tingkat;
-      lv.style.background = SG.warna(r.prob);
-      lv.style.color = 'var(--lobi)';
-      $('asli').innerHTML = labelAsli === null ? '' : `<span class="label-asli">Data asli booking ini: ${labelAsli ? 'batal' : 'datang'}</span>`;
-      $('saran').innerHTML = r.saran.map((s) => `<li class="muncul" style="display:flex;gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#10302D" stroke-width="2" style="flex:none;margin-top:3px" aria-hidden="true"><path d="M3 9.5 7 13l8-8"/></svg><span>${s}</span></li>`).join('');
+      $('lvl').textContent = 'Risiko ' + r.tingkat;
+      $('asli').innerHTML = labelAsli === null ? '' : `<span class="label-asli">Kenyataannya booking ini ${labelAsli ? 'batal' : 'datang'}</span>`;
+      $('saran').innerHTML = r.saran.map((s, i) => `<div class="saran-item muncul" style="animation-delay:${i * 80}ms"><b>${i + 1}</b><span>${s}</span></div>`).join('');
       SG.perbaruiChip(r.ms);
       jelaskan(model, booking, ini);
       whatif(model, booking, ini);
@@ -106,11 +95,11 @@
       const top = r.faktor.slice(0, 8);
       const sisa = r.faktor.slice(8).reduce((s, f) => s + f.shap, 0);
       const maks = Math.max(0.05, ...top.map((f) => Math.abs(f.shap)));
-      $('shap-ket').textContent = `Rata-rata data latar ${Math.round(r.base * 100)}%, booking ini ${Math.round(r.prob * 100)}% (${SG.id(r.ms)} ms)`;
-      $('shap').innerHTML = top.map((f) => `<div class="faktor"><span>${f.label} <span style="color:var(--redup-2)">= ${f.nilai}</span></span>
-        <div class="bar"><div class="isi-bar" data-s="${f.shap}" style="left:50%;background:${f.shap >= 0 ? 'var(--naik)' : 'var(--turun)'}"></div></div>
-        <span style="text-align:right;font-variant-numeric:tabular-nums">${f.shap >= 0 ? '+' : '−'}${SG.id(Math.abs(f.shap) * 100, 1)} poin</span></div>`).join('') +
-        `<p class="pesan" style="margin:4px 0 0">Faktor lain bersama-sama: ${sisa >= 0 ? '+' : '−'}${SG.id(Math.abs(sisa) * 100, 1)} poin. Satu poin = satu persen peluang batal.</p>`;
+      $('shap-ket').textContent = `Rata-rata semua booking ${Math.round(r.base * 100)}%, booking ini ${Math.round(r.prob * 100)}%. Merah ke kanan menaikkan, biru ke kiri menurunkan (${SG.id(r.ms)} ms).`;
+      $('shap').innerHTML = top.map((f) => `<div class="faktor"><span>${f.label} <b>${f.nilai}</b></span>
+        <span class="nilai">${f.shap >= 0 ? '+' : '−'}${SG.id(Math.abs(f.shap) * 100, 0)}</span>
+        <div class="bar"><div class="isi-bar" data-s="${f.shap}" style="left:50%;background:${f.shap >= 0 ? 'var(--merah)' : 'var(--biru)'}"></div></div></div>`).join('') +
+        `<p class="pesan" style="margin:4px 0 0;border-top:2px solid #000;padding-top:10px">Faktor lain bersama-sama: ${sisa >= 0 ? '+' : '−'}${SG.id(Math.abs(sisa) * 100, 1)} poin. Satu poin = satu persen peluang batal.</p>`;
       requestAnimationFrame(() => $('shap').querySelectorAll('.isi-bar').forEach((b, i) => {
         const s = +b.dataset.s, w = Math.abs(s) / maks * 50;
         setTimeout(() => { b.style.width = w + '%'; b.style.left = s >= 0 ? '50%' : (50 - w) + '%'; }, SG.reduce() ? 0 : i * 60);
@@ -129,11 +118,13 @@
       const cur = Math.min(hi, Math.max(lo, +booking[fitur]));
       const curP = pctSekarang;
       $('wi').innerHTML = `
-        <line x1="46" y1="20" x2="46" y2="196" stroke="#3B5F59"/><line x1="46" y1="196" x2="426" y2="196" stroke="#3B5F59"/>
-        ${[0.3, 0.6].map((p) => `<line x1="46" y1="${Y(p)}" x2="426" y2="${Y(p)}" stroke="#1E4A45" stroke-dasharray="4 4"/><text x="8" y="${Y(p) + 4}" fill="#8FA9A2" font-size="12">${p * 100}%</text>`).join('')}
-        <text x="46" y="216" fill="#8FA9A2" font-size="12">${SG.id(lo)}</text><text x="426" y="216" fill="#8FA9A2" font-size="12" text-anchor="end">${SG.id(hi)} ${cfg.unit}</text>
-        <path d="${d}" fill="none" stroke="#C8A04A" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${SG.reduce() ? 0 : 1}" id="wi-garis" style="transition:stroke-dashoffset 1s ease-out"/>
-        <circle cx="${X(cur)}" cy="${Y(curP)}" r="7" fill="#C8A04A" stroke="#0B2422" stroke-width="2"/>`;
+        <rect x="46" y="${Y(1)}" width="380" height="${Y(0.6) - Y(1)}" fill="#E2231A" opacity=".1"/>
+        <rect x="46" y="${Y(0.6)}" width="380" height="${Y(0.3) - Y(0.6)}" fill="#FFD400" opacity=".18"/>
+        <line x1="46" y1="20" x2="46" y2="196" stroke="#000" stroke-width="2"/><line x1="46" y1="196" x2="426" y2="196" stroke="#000" stroke-width="2"/>
+        ${[0.3, 0.6].map((p) => `<text x="8" y="${Y(p) + 4}" fill="#000" font-size="12" font-weight="600">${p * 100}%</text>`).join('')}
+        <text x="46" y="216" fill="#000" font-size="12" font-weight="600">${SG.id(lo)}</text><text x="426" y="216" fill="#000" font-size="12" font-weight="600" text-anchor="end">${SG.id(hi)} ${cfg.unit}</text>
+        <path d="${d}" fill="none" stroke="#000" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${SG.reduce() ? 0 : 1}" id="wi-garis" style="transition:stroke-dashoffset 1s ease-out"/>
+        <rect x="${X(cur) - 7}" y="${Y(curP) - 7}" width="14" height="14" fill="#000"/>`;
       requestAnimationFrame(() => { const g = $('wi-garis'); if (g) g.style.strokeDashoffset = 0; });
       const a = r.titik[0][1], b = r.titik[r.titik.length - 1][1];
       $('wi-ket').textContent = `Jika ${cfg.judul} diubah dari ${SG.id(lo)} ke ${SG.id(hi)} ${cfg.unit} (data lain tetap), peluang batal bergerak dari ${Math.round(a * 100)}% ke ${Math.round(b * 100)}%.`;

@@ -8,21 +8,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310302D'/%3E%3Ccircle cx='11' cy='16' r='6' fill='none' stroke='%23C8A04A' stroke-width='3'/%3E%3Cpath d='M17 16h11M24 16v5' stroke='%23C8A04A' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/stayguard.css') }}">
 {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% block header %}
-<header class="kepala">
-  <a href="/" class="tombol-kembali" data-kembali><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="teks">Kembali</span></a>
-  <nav class="pil" aria-label="Halaman">
-    <a href="/model" {% if halaman == 'model' %}aria-current="page"{% endif %}>Model</a>
-    <a href="/prediksi" {% if halaman == 'prediksi' %}aria-current="page"{% endif %}>Prediksi</a>
-    <a href="/evaluasi" {% if halaman == 'evaluasi' %}aria-current="page"{% endif %}>Evaluasi</a>
-    <a href="/data" {% if halaman == 'data' %}aria-current="page"{% endif %}>Data</a>
+{% set lantai = [('/', 'L', 'Lobi'), ('/model', '1', 'Model'), ('/prediksi', '2', 'Prediksi'), ('/evaluasi', '3', 'Evaluasi'), ('/data', '4', 'Data')] %}
+{% set nama_lantai = {'model': ('1', 'Rak kunci model'), 'prediksi': ('2', 'Meja resepsionis'), 'evaluasi': ('3', 'Night audit'), 'data': ('4', 'Arsip data')} %}
+<header class="panel-lift">
+  <a href="/" class="merek" aria-label="StayGuard, ke lobi"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#2E2008"/><circle cx="17" cy="24" r="8" fill="none" stroke="#E9D3A3" stroke-width="4"/><path d="M25 24h15M35 24v7M40 24v5" stroke="#E9D3A3" stroke-width="4"/></svg>StayGuard</a>
+  <a href="/" class="lcd" data-kembali aria-label="Kembali ke halaman sebelumnya"><b>{{ nama_lantai[halaman][0] if halaman in nama_lantai else 'L' }}</b><span><small>lantai sekarang</small>{{ nama_lantai[halaman][1] if halaman in nama_lantai else 'Lobi' }}</span></a>
+  <nav class="tombol-lantai" aria-label="Lantai">
+    {% for href, no, nama in lantai %}<a href="{{ href }}" {% if href == '/' + (halaman or '') %}aria-current="page"{% endif %}><i>{{ no }}</i>{{ nama }}</a>{% endfor %}
   </nav>
-  <a href="/model" class="chip-model" aria-label="Model yang dipakai, buka rak kunci"><span class="no">…</span><span>Memuat model</span></a>
+  <a href="/model" class="model-aktif chip-model" aria-label="Model yang dipakai, buka rak kunci"><small>Model aktif</small><b>…</b><em></em></a>
 </header>
 {% endblock %}
 <main>{% block content %}{% endblock %}</main>

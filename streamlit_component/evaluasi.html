@@ -8,53 +8,55 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310302D'/%3E%3Ccircle cx='11' cy='16' r='6' fill='none' stroke='%23C8A04A' stroke-width='3'/%3E%3Cpath d='M17 16h11M24 16v5' stroke='%23C8A04A' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/stayguard.css">
 
 <style>
-.judul-audit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--lobi); padding-bottom: 16px; }
-.judul-audit h1 { font-size: clamp(48px, 6vw, 72px); font-weight: 800; }
-section h2 { font-size: 30px; margin-bottom: 6px; }
-.sub { font-size: 14.5px; color: #3D5652; margin: 0 0 14px; max-width: 70ch; }
+.judul-audit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid #000; padding: 36px 0 18px; }
+.judul-audit h1 { font-size: clamp(48px, 6.5vw, 88px); font-stretch: 125%; }
+section h2 { font-size: 32px; margin-bottom: 8px; }
+.wadah .baris { gap: 36px; }
+.sub { font-size: 15px; color: var(--abu); margin: 0 0 14px; max-width: 70ch; }
 .grafik { position: relative; }
 .grafik svg { width: 100%; display: block; overflow: visible; }
-.tt { position: absolute; pointer-events: none; background: var(--lobi); color: var(--linen); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; opacity: 0; transition: opacity .12s; z-index: 3; }
+.tt { position: absolute; pointer-events: none; background: #000; color: #fff; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; opacity: 0; transition: opacity .12s; z-index: 3; }
 .legenda-g { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; margin-bottom: 8px; }
 .legenda-g span { display: inline-flex; align-items: center; gap: 6px; }
 .legenda-g i { width: 14px; height: 4px; border-radius: 2px; }
 .cm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.cm div { border-radius: 6px; padding: 10px 8px; }
+.cm div { padding: 10px 8px; }
 .cm small { display: block; font-size: 11.5px; opacity: .85; }
 .cm b { font-family: var(--display); font-size: 26px; font-weight: 700; }
-.saklar { display: inline-flex; gap: 4px; padding: 4px; border-radius: 22px; background: #DCE4DF; }
-.saklar button { border: 0; background: none; padding: 8px 14px; border-radius: 18px; font: 500 14px var(--teks); color: var(--tinta); cursor: pointer; }
-.saklar button[aria-pressed="true"] { background: var(--lobi); color: var(--linen); }
+.saklar { display: inline-flex; box-shadow: inset 0 0 0 2px #000; }
+.saklar button { border: 0; background: none; padding: 10px 14px; font-weight: 700; font: 500 14px var(--teks); color: var(--tinta); cursor: pointer; }
+.saklar button[aria-pressed="true"] { background: #000; color: #fff; }
 .seg { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) 56px; gap: 12px; align-items: center; font-size: 14.5px; }
-.seg .trek { height: 18px; background: #E1E8E3; border-radius: 4px; position: relative; }
-.seg .trek i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; width: 0; transition: width .6s cubic-bezier(.2,.9,.3,1); }
+.seg .trek { height: 18px; background: #E1E2DD; position: relative; }
+.seg .trek i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; transition: width .6s cubic-bezier(.2,.9,.3,1); }
 .seg .trek b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--lobi); }
-.err-kartu { background: var(--linen-2); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-select.pilih { height: 40px; border-radius: 20px; border: 1.5px solid var(--lobi); background: var(--linen-2); padding: 0 12px; font: 500 14px var(--teks); color: var(--tinta); }
+.err-kartu { background: transparent; box-shadow: inset 0 0 0 2px #000; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+select.pilih { height: 44px; border: 0; box-shadow: inset 0 0 0 2px #000; background: transparent; font-weight: 700; padding: 0 12px; font: 500 14px var(--teks); color: var(--tinta); }
 input[type=range] { accent-color: var(--lobi); width: 100%; }
+@media (max-width: 700px) { .wadah { padding: 0 16px 48px !important; } }
 @media (prefers-reduced-motion: reduce) { .seg .trek i { transition: none; } }
 </style>
 
 </head>
-<body class="terang">
+<body class="">
 
-<header class="kepala">
-  <a href="index.html" class="tombol-kembali" data-kembali><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="teks">Kembali</span></a>
-  <nav class="pil" aria-label="Halaman">
-    <a href="model.html" >Model</a>
-    <a href="prediksi.html" >Prediksi</a>
-    <a href="evaluasi.html" aria-current="page">Evaluasi</a>
-    <a href="data.html" >Data</a>
+
+
+<header class="panel-lift">
+  <a href="index.html" class="merek" aria-label="StayGuard, ke lobi"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#2E2008"/><circle cx="17" cy="24" r="8" fill="none" stroke="#E9D3A3" stroke-width="4"/><path d="M25 24h15M35 24v7M40 24v5" stroke="#E9D3A3" stroke-width="4"/></svg>StayGuard</a>
+  <a href="index.html" class="lcd" data-kembali aria-label="Kembali ke halaman sebelumnya"><b>3</b><span><small>lantai sekarang</small>Night audit</span></a>
+  <nav class="tombol-lantai" aria-label="Lantai">
+    <a href="index.html" ><i>L</i>Lobi</a><a href="model.html" ><i>1</i>Model</a><a href="prediksi.html" ><i>2</i>Prediksi</a><a href="evaluasi.html" aria-current="page"><i>3</i>Evaluasi</a><a href="data.html" ><i>4</i>Data</a>
   </nav>
-  <a href="model.html" class="chip-model" aria-label="Model yang dipakai, buka rak kunci"><span class="no">…</span><span>Memuat model</span></a>
+  <a href="model.html" class="model-aktif chip-model" aria-label="Model yang dipakai, buka rak kunci"><small>Model aktif</small><b>…</b><em></em></a>
 </header>
 
 <main>
-<div class="wadah" style="display:flex;flex-direction:column;gap:40px">
+<div class="wadah" style="display:flex;flex-direction:column;gap:44px;padding:0 36px 64px">
   <div class="judul-audit">
     <h1>Laporan night audit</h1>
     <p class="sub" id="ringkas" style="margin:0;max-width:460px">Memuat hasil evaluasi…</p>

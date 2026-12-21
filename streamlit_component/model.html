@@ -8,66 +8,64 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310302D'/%3E%3Ccircle cx='11' cy='16' r='6' fill='none' stroke='%23C8A04A' stroke-width='3'/%3E%3Cpath d='M17 16h11M24 16v5' stroke='%23C8A04A' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/stayguard.css">
 
 <style>
-.judul-baris { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 12px 0 8px; }
-.judul-baris h1 { font-size: clamp(44px, 5vw, 64px); }
-.rak { position: relative; height: 360px; margin-top: 8px; touch-action: pan-y; }
-.rel { position: absolute; left: 4%; right: 4%; top: 16px; height: 10px; border-radius: 5px; background: linear-gradient(#D9B865, #9C7A2F); box-shadow: 0 6px 14px rgba(0,0,0,.35); }
-.kunci-baris { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; }
-.kunci { background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 20px; color: inherit; font: inherit; }
-.kunci .tag { width: 150px; height: 190px; border-radius: 18px 18px 64px 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; opacity: .72; transition: width .35s cubic-bezier(.3,1.4,.5,1), height .35s cubic-bezier(.3,1.4,.5,1), opacity .25s, box-shadow .3s; position: relative; overflow: hidden; }
-.kunci .tag::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 48%, transparent 60%); background-size: 220% 100%; background-position: 120% 0; transition: background-position .9s; }
-.kunci .nama { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; position: relative; }
-.kunci .kamar { font-size: 14px; opacity: .85; position: relative; }
-.kunci[aria-pressed="true"] .tag { width: 204px; height: 256px; opacity: 1; box-shadow: 0 22px 44px rgba(0,0,0,.4); }
-.kunci[aria-pressed="true"] .tag::before { background-position: -120% 0; }
-.kunci[aria-pressed="true"] .nama { font-size: 56px; }
-.kunci.ayun { animation: ayun 1.1s ease-out; }
-@keyframes ayun { 0% { transform: rotate(-9deg); } 35% { transform: rotate(6deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(1.5deg); } 100% { transform: rotate(0); } }
-.kartu-id { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: 22px; align-items: center; }
-.kartu-id .lbl { font-size: 13px; color: #4F6662; }
-.kartu-id .nil { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.05; }
-.panah { width: 56px; border-radius: 12px; border: 1.5px solid #4C6F69; background: none; color: var(--linen); cursor: pointer; display: grid; place-items: center; }
-.detail-model { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 18px; font-size: 14.5px; line-height: 1.55; color: #C3D1CC; }
-.detail-model b { color: var(--linen); }
-@media (prefers-reduced-motion: reduce) { .kunci.ayun { animation: none; } .kunci .tag, .kunci .tag::before { transition: none; } }
-@media (max-width: 800px) { .rak { height: 270px; } .kunci .tag { width: 92px; height: 130px; } .kunci[aria-pressed="true"] .tag { width: 128px; height: 178px; } .kunci .nama { font-size: 26px; } .kunci[aria-pressed="true"] .nama { font-size: 34px; } .kartu-id { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kartu-id > div:first-child { grid-column: 1 / -1; } .panah { display: none; } }
+.rak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 2px solid #000; touch-action: pan-y; }
+.kunci { background: transparent; border: 0; border-right: 2px solid #000; padding: 28px 32px; text-align: left; cursor: pointer; color: #000; font: inherit; display: flex; flex-direction: column; gap: 18px; min-height: 340px; transition: background .2s; }
+.kunci:last-child { border-right: 0; }
+.kunci:hover { background: #EAEBE6; }
+.kunci .atas { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; font-weight: 700; font-size: 16px; }
+.kunci .no { font-weight: 900; font-stretch: 125%; font-size: clamp(50px, 11vw, 176px); line-height: .8; letter-spacing: -.05em; overflow: hidden; }
+.kunci .no span { display: inline-block; }
+.kunci .nama { font-weight: 900; font-stretch: 115%; font-size: 30px; line-height: 1; margin-top: auto; }
+.kunci[aria-pressed="true"] { background: var(--kuning); }
+.kunci[aria-pressed="true"] .no span { animation: geser .6s cubic-bezier(.2, 1, .3, 1) both; }
+.kartu-id { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); border-bottom: 2px solid #000; }
+.kartu-id > div { padding: 22px 26px; border-right: 2px solid #000; }
+.kartu-id > div:last-child { border-right: 0; }
+.kartu-id .lbl { font-size: 14px; font-weight: 600; color: var(--abu); }
+.kartu-id .nil { font-weight: 900; font-stretch: 120%; font-size: 40px; line-height: 1.05; margin-top: 6px; }
+.detail-model { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 2px solid #000; font-size: 16px; line-height: 1.55; }
+.detail-model > div { padding: 22px 26px; border-right: 2px solid #000; }
+.detail-model > div:last-child { border-right: 0; }
+.detail-model b { display: block; font-stretch: 112%; font-size: 18px; margin-bottom: 6px; }
+.bawah-model { display: grid; grid-template-columns: 80px 80px minmax(0, 1fr); align-items: stretch; }
+.bawah-model .panah { width: 80px; border: 0; border-right: 2px solid #000; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.bawah-model .panah:hover { background: #EAEBE6; }
+@media (prefers-reduced-motion: reduce) { .kunci[aria-pressed="true"] .no span { animation: none; } }
+@media (max-width: 900px) { .bawah-model { grid-template-columns: 64px 64px minmax(0, 1fr); } .bawah-model .panah { width: 64px; } .bawah-model .btn { justify-self: stretch !important; } .bawah-model .btn { min-width: 0 !important; } .kunci { padding: 18px 14px; min-height: 220px; } .kunci .nama { font-size: 20px; } .kartu-id, .detail-model { grid-template-columns: 1fr 1fr; } .kartu-id > div:first-child { grid-column: 1 / -1; } .kartu-id > div, .detail-model > div { border-bottom: 2px solid #000; } .detail-model { grid-template-columns: 1fr; } }
 </style>
 
 </head>
 <body class="">
 
-<header class="kepala">
-  <a href="index.html" class="tombol-kembali" data-kembali><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="teks">Kembali</span></a>
-  <nav class="pil" aria-label="Halaman">
-    <a href="model.html" aria-current="page">Model</a>
-    <a href="prediksi.html" >Prediksi</a>
-    <a href="evaluasi.html" >Evaluasi</a>
-    <a href="data.html" >Data</a>
+
+
+<header class="panel-lift">
+  <a href="index.html" class="merek" aria-label="StayGuard, ke lobi"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#2E2008"/><circle cx="17" cy="24" r="8" fill="none" stroke="#E9D3A3" stroke-width="4"/><path d="M25 24h15M35 24v7M40 24v5" stroke="#E9D3A3" stroke-width="4"/></svg>StayGuard</a>
+  <a href="index.html" class="lcd" data-kembali aria-label="Kembali ke halaman sebelumnya"><b>1</b><span><small>lantai sekarang</small>Rak kunci model</span></a>
+  <nav class="tombol-lantai" aria-label="Lantai">
+    <a href="index.html" ><i>L</i>Lobi</a><a href="model.html" aria-current="page"><i>1</i>Model</a><a href="prediksi.html" ><i>2</i>Prediksi</a><a href="evaluasi.html" ><i>3</i>Evaluasi</a><a href="data.html" ><i>4</i>Data</a>
   </nav>
-  <a href="model.html" class="chip-model" aria-label="Model yang dipakai, buka rak kunci"><span class="no">…</span><span>Memuat model</span></a>
+  <a href="model.html" class="model-aktif chip-model" aria-label="Model yang dipakai, buka rak kunci"><small>Model aktif</small><b>…</b><em></em></a>
 </header>
 
 <main>
 <div class="wadah">
-  <div class="judul-baris">
+  <div class="judul-bagian">
     <h1>Ambil kunci model</h1>
-    <p class="ket" style="max-width:380px;margin:0;text-align:right">Klik kunci, tekan panah kiri atau kanan, atau usap di HP. Enter membuka halaman prediksi dengan model itu.</p>
+    <p>Klik pelat kamar, tekan panah kiri atau kanan, atau usap di HP. Enter membuka meja resepsionis dengan model itu.</p>
   </div>
-  <div class="rak" id="rak" role="radiogroup" aria-label="Pilih model">
-    <div class="rel" aria-hidden="true"></div>
-    <div class="kunci-baris" id="kunci"></div>
-  </div>
-  <div style="display:flex;gap:16px;align-items:stretch">
-    <button class="panah" id="kiri" aria-label="Model sebelumnya"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
-    <div class="kartu-linen kartu-id" id="kartu" aria-live="polite"></div>
-    <button class="panah" id="kanan" aria-label="Model berikutnya"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-  </div>
+  <div class="rak" id="rak" role="radiogroup" aria-label="Pilih model"><div id="kunci" style="display:contents"></div></div>
+  <div class="kartu-id" id="kartu" aria-live="polite"></div>
   <div class="detail-model" id="detail"></div>
-  <div style="display:flex;justify-content:flex-end;margin-top:20px"><a class="btn btn-emas" id="pakai" href="prediksi.html">Pakai model ini untuk prediksi</a></div>
+  <div class="bawah-model">
+    <button class="panah" id="kiri" aria-label="Model sebelumnya" style="grid-column:1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.2" aria-hidden="true"><path d="M21 12H5M11 5l-7 7 7 7"/></svg></button>
+    <button class="panah" id="kanan" aria-label="Model berikutnya" style="grid-column:2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.2" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7"/></svg></button>
+    <a class="btn btn-gelap" id="pakai" href="prediksi.html" style="grid-column:3;justify-self:end;min-width:380px">Pakai model ini untuk prediksi</a>
+  </div>
 </div>
 </main>
 <script src="static/js/bridge.js"></script>

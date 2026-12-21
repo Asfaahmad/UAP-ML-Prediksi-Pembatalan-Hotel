@@ -8,39 +8,40 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310302D'/%3E%3Ccircle cx='11' cy='16' r='6' fill='none' stroke='%23C8A04A' stroke-width='3'/%3E%3Cpath d='M17 16h11M24 16v5' stroke='%23C8A04A' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/stayguard.css">
 
 <style>
-.judul-audit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--lobi); padding-bottom: 16px; }
-.judul-audit h1 { font-size: clamp(48px, 6vw, 72px); font-weight: 800; }
-section h2 { font-size: 30px; margin-bottom: 10px; }
+.judul-audit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid #000; padding: 36px 0 18px; }
+.judul-audit h1 { font-size: clamp(48px, 6.5vw, 88px); font-stretch: 125%; }
+section h2 { font-size: 32px; margin-bottom: 10px; }
 .fakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.fakta div { background: var(--linen-2); border-radius: 12px; padding: 16px 18px; }
-.fakta b { display: block; font-family: var(--display); font-size: 40px; font-weight: 800; line-height: 1; }
+.fakta div { box-shadow: inset 0 0 0 2px #000; padding: 16px 18px; }
+.fakta b { display: block; font-family: var(--display); font-size: 48px; font-weight: 900; font-stretch: 125%; line-height: 1; }
 .fakta span { font-size: 14px; color: #3D5652; }
 .linimasa { display: grid; grid-template-columns: 78.6fr 18.4fr 22.2fr; gap: 4px; margin-top: 8px; }
-.linimasa div { border-radius: 8px; padding: 12px; color: var(--linen); font-size: 14px; }
-.linimasa b { display: block; font-family: var(--display); font-size: 22px; }
+.linimasa div { padding: 12px; color: var(--linen); font-size: 14px; }
+.linimasa b { display: block; font-family: var(--display); font-weight: 900; font-stretch: 115%; font-size: 24px; }
 p { line-height: 1.6; }
+@media (max-width: 700px) { .wadah { padding: 0 16px 48px !important; } }
 </style>
 
 </head>
-<body class="terang">
+<body class="">
 
-<header class="kepala">
-  <a href="index.html" class="tombol-kembali" data-kembali><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="teks">Kembali</span></a>
-  <nav class="pil" aria-label="Halaman">
-    <a href="model.html" >Model</a>
-    <a href="prediksi.html" >Prediksi</a>
-    <a href="evaluasi.html" >Evaluasi</a>
-    <a href="data.html" aria-current="page">Data</a>
+
+
+<header class="panel-lift">
+  <a href="index.html" class="merek" aria-label="StayGuard, ke lobi"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#2E2008"/><circle cx="17" cy="24" r="8" fill="none" stroke="#E9D3A3" stroke-width="4"/><path d="M25 24h15M35 24v7M40 24v5" stroke="#E9D3A3" stroke-width="4"/></svg>StayGuard</a>
+  <a href="index.html" class="lcd" data-kembali aria-label="Kembali ke halaman sebelumnya"><b>4</b><span><small>lantai sekarang</small>Arsip data</span></a>
+  <nav class="tombol-lantai" aria-label="Lantai">
+    <a href="index.html" ><i>L</i>Lobi</a><a href="model.html" ><i>1</i>Model</a><a href="prediksi.html" ><i>2</i>Prediksi</a><a href="evaluasi.html" ><i>3</i>Evaluasi</a><a href="data.html" aria-current="page"><i>4</i>Data</a>
   </nav>
-  <a href="model.html" class="chip-model" aria-label="Model yang dipakai, buka rak kunci"><span class="no">…</span><span>Memuat model</span></a>
+  <a href="model.html" class="model-aktif chip-model" aria-label="Model yang dipakai, buka rak kunci"><small>Model aktif</small><b>…</b><em></em></a>
 </header>
 
 <main>
-<div class="wadah" style="display:flex;flex-direction:column;gap:36px">
+<div class="wadah" style="display:flex;flex-direction:column;gap:40px;padding:0 36px 64px">
   <div class="judul-audit">
     <h1>Arsip data</h1>
     <p style="margin:0;max-width:480px;color:#3D5652">Dari mana data StayGuard berasal, kolom apa yang dipakai, dan kenapa beberapa kolom sengaja dibuang.</p>
@@ -76,9 +77,9 @@ p { line-height: 1.6; }
     <h2 id="h-split">Pembagian data menurut waktu</h2>
     <p style="max-width:75ch;margin:0">Model dipakai untuk booking di masa depan, jadi data dibagi menurut tanggal kedatangan, bukan diacak. Lebar tiap blok sesuai jumlah booking.</p>
     <div class="linimasa">
-      <div style="background:#10302D"><b>Train</b>Jul 2015 – Des 2016<br>78.589 booking</div>
-      <div style="background:#2F6B5F"><b>Validasi</b>Jan – Apr 2017<br>18.442</div>
-      <div style="background:#C8A04A;color:#10302D"><b>Test</b>Mei – Agt 2017<br>22.177</div>
+      <div style="background:#000"><b>Train</b>Jul 2015 – Des 2016<br>78.589 booking</div>
+      <div style="background:#4A4A4A"><b>Validasi</b>Jan – Apr 2017<br>18.442</div>
+      <div style="background:#FFD400;color:#000"><b>Test</b>Mei – Agt 2017<br>22.177</div>
     </div>
   </section>
 

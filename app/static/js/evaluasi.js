@@ -60,7 +60,7 @@
   garis($('g-kal'), { seri: K3.map((k) => ({ nama: N[k], c: W[k], pts: ev.calibration[k] })), xlab: 'Peluang yang diprediksi', ylab: 'Proporsi benar-benar batal', diag: [[0, 0], [1, 1]] });
 
   // ---------- confusion ----------
-  $('cm').innerHTML = K3.map((k) => { const [[tn, fp], [fn, tp]] = ev.confusion[k]; return `<div class="kartu-putih" style="flex:1 1 220px;padding:16px"><div style="font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:3px;background:${W[k]}"></i>${N[k]}</div><div class="cm">
+  $('cm').innerHTML = K3.map((k) => { const [[tn, fp], [fn, tp]] = ev.confusion[k]; return `<div style="flex:1 1 220px;padding:16px;box-shadow:inset 0 0 0 2px #000"><div style="font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:3px;background:${W[k]}"></i>${N[k]}</div><div class="cm">
     <div style="background:#10302D;color:#E9EDE6"><small>Datang, ditebak datang</small><b>${SG.id(tn)}</b></div>
     <div style="background:#E8C9A0"><small>Datang, ditebak batal</small><b>${SG.id(fp)}</b></div>
     <div style="background:#F2B8A8"><small>Batal, terlewat</small><b>${SG.id(fn)}</b></div>
@@ -69,7 +69,7 @@
   $('bukti').innerHTML = [
     ['Kebocoran data (ROC-AUC XGBoost, split acak)', `${f3(ev.meta.auc_bocor)} dengan kolom status, ${f3(ev.meta.auc_aman)} tanpa`, 'Kolom reservation_status dan tanggalnya sudah berisi jawaban, jadi dibuang bersama kolom yang baru diketahui setelah booking.'],
     ['Split acak vs split waktu (XGBoost)', `${f3(ev.meta.auc_split_acak)} acak, ${f3(ev.meta.auc_split_waktu)} waktu`, 'Split acak terlihat lebih bagus karena booking dari bulan yang sama ada di train dan test. Split waktu meniru pemakaian nyata.'],
-  ].map(([a, b, c]) => `<div class="kartu-gelap" style="background:var(--lobi);color:var(--linen);padding:18px 20px"><div class="ket">${a}</div><div style="font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1;margin:4px 0">${b}</div><div style="font-size:14px;color:#C3D1CC">${c}</div></div>`).join('');
+  ].map(([a, b, c]) => `<div style="background:#000;color:#fff;padding:20px 22px"><div style="font-size:14px;color:#BDBDBD">${a}</div><div style="font-family:var(--display);font-weight:900;font-stretch:115%;font-size:30px;line-height:1.1;margin:6px 0">${b}</div><div style="font-size:14px;color:#D6D6D6">${c}</div></div>`).join('');
 
   // ---------- error per segmen ----------
   const st = { model: 'ffnn', metrik: 'fn_rate', kolom: '' };
@@ -98,7 +98,7 @@
 
   // ---------- kesalahan paling yakin ----------
   function gambarErr(j) {
-    $('err').innerHTML = ev.top_errors.filter((e) => e.jenis === j).map((e) => `<div class="err-kartu muncul"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--display);font-size:26px">${Math.round(e.prob * 100)}%</b><span style="font-size:13px;color:#3D5652">aslinya ${e.label ? 'batal' : 'datang'}</span></div>
+    $('err').innerHTML = ev.top_errors.filter((e) => e.jenis === j).map((e) => `<div class="err-kartu muncul"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--display);font-weight:900;font-stretch:115%;font-size:30px">${Math.round(e.prob * 100)}%</b><span style="font-size:13px;color:#3D5652">aslinya ${e.label ? 'batal' : 'datang'}</span></div>
       <div style="color:#3D5652">${e.hotel}, ${e.negara}, lead time ${e.lead_time} hari, ${e.segmen}, ${e.deposit}</div>
       ${e.top_shap.map((s) => `<div style="display:flex;justify-content:space-between;gap:8px"><span>${s.label} = ${s.nilai}</span><span style="font-variant-numeric:tabular-nums;color:${s.shap >= 0 ? '#B4561D' : '#2266A0'}">${s.shap >= 0 ? '+' : '−'}${SG.id(Math.abs(s.shap) * 100, 1)}</span></div>`).join('')}</div>`).join('');
   }

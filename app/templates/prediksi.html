@@ -1,90 +1,109 @@
 {% extends "base.html" %}
-{% block title %}Prediksi risiko pembatalan{% endblock %}
+{% block title %}Meja resepsionis: prediksi risiko pembatalan{% endblock %}
 {% block head %}
 <style>
-.form-reg { flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px; }
-.form-reg .atas { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1.5px dashed #AFC0B9; padding-bottom: 12px; }
-.form-reg h1 { font-size: 32px; }
-.grup-isian { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
-.kanan-pred { flex: 1.25 1 520px; display: flex; flex-direction: column; gap: 24px; }
-.meteran { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
-.meteran svg { flex: 1 1 300px; max-width: 400px; }
-.jarum { transition: transform 1.1s cubic-bezier(.25, 1.35, .45, 1); transform-origin: 160px 168px; }
-.faktor { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 2fr) 86px; gap: 12px; align-items: center; font-size: 14.5px; }
-.faktor .bar { position: relative; height: 20px; }
-.faktor .bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: #3B5F59; }
-.faktor .isi-bar { position: absolute; top: 2px; height: 16px; border-radius: 4px; width: 0; transition: width .7s cubic-bezier(.2, .9, .3, 1), left .7s cubic-bezier(.2, .9, .3, 1); }
-.pesan { font-size: 14px; color: var(--redup); }
-.label-asli { display: inline-flex; padding: 4px 12px; border-radius: 12px; font-size: 13.5px; background: #24504B; color: var(--linen); }
-@media (prefers-reduced-motion: reduce) { .jarum, .faktor .isi-bar { transition: none; } }
-@media (max-width: 340px) { .grup-isian { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .faktor { grid-template-columns: 1fr 92px; } .faktor .bar { grid-column: 1 / -1; grid-row: 2; } }
+.meja { display: grid; grid-template-columns: 520px minmax(0, 1fr); border-bottom: 2px solid #000; }
+.form-reg { border-right: 2px solid #000; padding: 28px 32px; display: flex; flex-direction: column; gap: 22px; }
+.form-reg .atas { display: flex; flex-direction: column; gap: 14px; }
+.form-reg h1 { font-size: 40px; }
+.tombol-dua { display: grid; grid-template-columns: 1fr 1fr; }
+.grup-isian { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.hasil { display: flex; flex-direction: column; min-width: 0; }
+.hasil-atas { display: grid; grid-template-columns: minmax(0, 1fr) 300px; border-bottom: 2px solid #000; }
+.besar { padding: 26px 36px 20px; display: flex; flex-direction: column; gap: 16px; }
+.besar .judul { font-weight: 700; font-size: 18px; font-stretch: 95%; }
+.besar .angka-wrap { overflow: hidden; line-height: .8; white-space: nowrap; }
+.besar .angka { font-size: clamp(150px, 19vw, 290px); }
+.besar .persen { font-weight: 900; font-stretch: 125%; font-size: clamp(64px, 8vw, 120px); vertical-align: top; }
+.skala { position: relative; height: 34px; margin-top: 6px; }
+.skala .zona { position: absolute; top: 10px; height: 14px; }
+.skala .penanda { position: absolute; top: 0; width: 4px; height: 34px; background: #000; transition: left 1s cubic-bezier(.25, 1.2, .45, 1); }
+.skala .lbl { position: absolute; top: 38px; font-size: 13px; font-weight: 600; transform: translateX(-50%); }
+.blok-tingkat { padding: 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background: #DADBD6; transition: background .4s; }
+.blok-tingkat .teks { font-weight: 900; font-stretch: 120%; font-size: 44px; line-height: 1; }
+.hasil-tengah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 2px solid #000; }
+.hasil-tengah > section { padding: 26px 32px; display: flex; flex-direction: column; gap: 12px; }
+.hasil-tengah > section:first-child { border-right: 2px solid #000; }
+.hasil h2 { font-size: 28px; }
+.faktor { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 4px 12px; align-items: center; border-top: 2px solid #000; padding-top: 10px; font-size: 15px; }
+.faktor .bar { position: relative; height: 14px; grid-column: 1; }
+.faktor .bar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #000; }
+.faktor .isi-bar { position: absolute; top: 0; height: 14px; width: 0; transition: width .7s cubic-bezier(.2, .9, .3, 1), left .7s cubic-bezier(.2, .9, .3, 1); }
+.faktor .nilai { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-weight: 900; font-stretch: 115%; font-size: 20px; }
+.saran-item { display: grid; grid-template-columns: 44px 1fr; gap: 14px; border-top: 2px solid #000; padding-top: 12px; font-size: 17px; line-height: 1.4; }
+.saran-item b { font-weight: 900; font-stretch: 125%; font-size: 32px; line-height: 1; }
+.whatif { padding: 26px 32px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
+.whatif select { height: 48px; width: 100%; border: 0; border-bottom: 2px solid #000; background: transparent; font: 700 17px var(--teks); }
+.pesan { font-size: 15px; color: var(--abu); }
+.label-asli { display: inline-block; padding: 6px 12px; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 2px #000; }
+@media (prefers-reduced-motion: reduce) { .skala .penanda, .faktor .isi-bar, .blok-tingkat { transition: none; } }
+@media (max-width: 1100px) { .meja { grid-template-columns: 1fr; } .form-reg { border-right: 0; border-bottom: 2px solid #000; } }
+@media (max-width: 700px) { .hasil-atas, .hasil-tengah, .whatif { grid-template-columns: 1fr; } .hasil-tengah > section:first-child { border-right: 0; border-bottom: 2px solid #000; } .form-reg, .besar, .hasil-tengah > section, .whatif { padding: 22px 16px; } .tombol-dua { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { .grup-isian { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
 {% block content %}
-<div class="wadah" style="display:flex;flex-direction:column;gap:24px">
-  <div class="baris" style="align-items:flex-start">
-    <form class="kartu-linen form-reg" id="form" novalidate aria-labelledby="judul-form">
+<div class="wadah">
+  <div class="meja">
+    <form class="form-reg" id="form" novalidate aria-labelledby="judul-form">
       <div class="atas">
-        <h1 id="judul-form">Kartu registrasi</h1>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-garis-gelap" style="height:42px;padding:0 16px;font-size:14px" id="contoh">Isi contoh booking</button>
-          <button type="button" class="btn btn-garis-gelap" style="height:42px;padding:0 16px;font-size:14px" id="demo" aria-pressed="false">Demo otomatis</button>
+        <h1 id="judul-form">Data booking</h1>
+        <div class="tombol-dua">
+          <button type="button" class="btn btn-garis-gelap btn-kecil btn-tanpa-panah" id="contoh">Isi contoh booking</button>
+          <button type="button" class="btn btn-garis-gelap btn-kecil btn-tanpa-panah" id="demo" aria-pressed="false">Demo otomatis</button>
         </div>
       </div>
-      <div id="isian" style="display:flex;flex-direction:column;gap:18px"><p class="ket">Memuat formulir…</p></div>
+      <div id="isian" style="display:flex;flex-direction:column;gap:22px"><p class="pesan">Memuat formulir…</p></div>
       <button type="submit" class="btn btn-gelap" id="hitung">Hitung risiko</button>
     </form>
 
-    <div class="kanan-pred">
-      <section class="kartu-gelap meteran" aria-labelledby="h-peluang">
-        <svg viewBox="0 0 320 190" role="img" aria-labelledby="pct-label" id="meter">
-          <g id="tick"></g>
-          <g class="jarum" id="jarum" style="transform:rotate(-90deg)"><line x1="160" y1="168" x2="160" y2="46" stroke="#E9EDE6" stroke-width="3" stroke-linecap="round"/></g>
-          <circle cx="160" cy="168" r="8" fill="#C8A04A"/>
-          <text x="22" y="187" fill="#8FA9A2" font-size="12">0%</text><text x="272" y="187" fill="#8FA9A2" font-size="12">100%</text>
-        </svg>
-        <div style="flex:1 1 200px;display:flex;flex-direction:column;gap:8px">
-          <span class="ket" id="h-peluang">Peluang batal</span>
-          <span class="angka" style="font-size:96px" id="pct-label"><span id="pct">–</span>%</span>
-          <span class="lencana" id="lvl" style="background:#24504B;color:var(--linen)">Isi kartu lalu hitung</span>
-          <span class="ket" id="batas">Batas: di bawah 30% rendah, 30–60% sedang, di atas 60% tinggi.</span>
-          <span id="asli"></span>
+    <div class="hasil">
+      <div class="hasil-atas">
+        <div class="besar" aria-live="polite">
+          <span class="judul" id="h-peluang">Peluang booking ini dibatalkan</span>
+          <div class="angka-wrap" aria-labelledby="h-peluang"><span class="angka" id="pct">–</span><span class="persen">%</span></div>
+          <div class="skala" aria-hidden="true">
+            <i class="zona" style="left:0;width:30%;background:var(--hijau)"></i>
+            <i class="zona" style="left:30%;width:30%;background:var(--kuning)"></i>
+            <i class="zona" style="left:60%;width:40%;background:var(--merah)"></i>
+            <i class="penanda" id="penanda" style="left:0"></i>
+            <span class="lbl" style="left:0;transform:none">0</span><span class="lbl" style="left:30%">30</span><span class="lbl" style="left:60%">60</span><span class="lbl" style="left:100%;transform:translateX(-100%)">100</span>
+          </div>
+          <span id="asli" style="margin-top:18px"></span>
         </div>
+        <div class="blok-tingkat" id="lvl-blok">
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true" id="lvl-ikon"><path d="M32 6 60 56H4z" fill="currentColor"/><rect x="29" y="24" width="6" height="18" fill="#DADBD6" class="lubang"/><rect x="29" y="46" width="6" height="6" fill="#DADBD6" class="lubang"/></svg>
+          <div><div class="teks" id="lvl">Isi data lalu hitung</div><div id="batas" style="font-size:15px;margin-top:8px">Rendah di bawah 30%, sedang 30–60%, tinggi di atas 60%.</div></div>
+        </div>
+      </div>
+      <div class="hasil-tengah">
+        <section aria-labelledby="h-shap">
+          <h2 id="h-shap">Kenapa segini</h2>
+          <span class="pesan" id="shap-ket">Faktor SHAP: batang merah ke kanan menaikkan risiko, biru ke kiri menurunkan.</span>
+          <div id="shap" style="display:flex;flex-direction:column;gap:12px"><p class="pesan">Dihitung setelah prediksi (sekitar 1 detik).</p></div>
+        </section>
+        <section aria-labelledby="h-saran">
+          <h2 id="h-saran">Yang perlu dilakukan</h2>
+          <div id="saran" style="display:flex;flex-direction:column;gap:12px"><p class="pesan">Saran muncul setelah risiko dihitung.</p></div>
+        </section>
+      </div>
+      <section class="whatif" aria-labelledby="h-whatif">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <h2 id="h-whatif">Bagaimana kalau…</h2>
+          <label class="sr" for="wi-fitur">Fitur yang diubah</label>
+          <select id="wi-fitur">
+            <option value="lead_time">lead time berubah</option>
+            <option value="adr">harga per malam berubah</option>
+            <option value="total_of_special_requests">permintaan khusus berubah</option>
+            <option value="previous_cancellations">riwayat batal berubah</option>
+            <option value="stays_in_week_nights">malam hari kerja berubah</option>
+          </select>
+          <span class="pesan" id="wi-ket">Grafik muncul setelah prediksi. Titik hitam adalah nilai booking sekarang.</span>
+        </div>
+        <svg viewBox="0 0 440 230" style="width:100%" id="wi" role="img" aria-label="Grafik what-if"></svg>
       </section>
-      <section class="kartu-linen" aria-labelledby="h-saran">
-        <h2 id="h-saran" style="font-size:26px;margin-bottom:10px">Tindakan yang disarankan</h2>
-        <ul id="saran" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px"><li class="ket">Saran muncul setelah risiko dihitung.</li></ul>
-      </section>
-    <section class="kartu-gelap" style="display:flex;flex-direction:column;gap:14px" aria-labelledby="h-shap">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
-        <h2 id="h-shap" style="font-size:26px">Kenapa segini? Faktor SHAP</h2>
-        <span class="ket" id="shap-ket"></span>
-      </div>
-      <div style="display:flex;gap:18px;font-size:13px;color:#C3D1CC">
-        <span style="display:flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:3px;background:var(--naik)"></i>menaikkan risiko</span>
-        <span style="display:flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:3px;background:var(--turun)"></i>menurunkan risiko</span>
-      </div>
-      <div id="shap" style="display:flex;flex-direction:column;gap:12px"><p class="pesan">Penjelasan dihitung setelah prediksi (sekitar 1 detik).</p></div>
-    </section>
-    <section class="kartu-gelap" style="display:flex;flex-direction:column;gap:12px" aria-labelledby="h-whatif">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2 id="h-whatif" style="font-size:26px">Bagaimana kalau…</h2>
-        <label class="sr" for="wi-fitur">Fitur yang diubah</label>
-        <select id="wi-fitur" style="height:40px;border-radius:20px;border:1.5px solid #4C6F69;background:var(--lobi-2);color:var(--linen);padding:0 12px;font:500 14px var(--teks)">
-          <option value="lead_time">lead time berubah</option>
-          <option value="adr">harga per malam berubah</option>
-          <option value="total_of_special_requests">permintaan khusus berubah</option>
-          <option value="previous_cancellations">riwayat batal berubah</option>
-          <option value="stays_in_week_nights">malam hari kerja berubah</option>
-        </select>
-      </div>
-      <svg viewBox="0 0 440 230" style="width:100%" id="wi" role="img" aria-label="Grafik what-if"></svg>
-      <span class="ket" id="wi-ket">Grafik muncul setelah prediksi. Titik emas adalah nilai booking sekarang.</span>
-    </section>
-      </div>
+    </div>
   </div>
-
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/prediksi.js') }}"></script>{% endblock %}
