@@ -129,3 +129,9 @@ def test_fasad_168_rooms(client):
 def test_predict_ensemble_ok(client):
     r = client.post("/api/predict", json={"model": "ensemble", "booking": CONTOH})
     assert r.status_code == 200 and 0 <= r.get_json()["prob"] <= 1
+
+
+def test_fasad_kamar_has_booking_details(client):
+    k = client.get("/api/fasad").get_json()["kamar"][0]
+    assert {"lead", "malam", "segmen"} <= set(k)
+    assert k["lead"] >= 0 and k["malam"] >= 0

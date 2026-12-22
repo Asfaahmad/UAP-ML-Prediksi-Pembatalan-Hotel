@@ -51,8 +51,8 @@
     pctSekarang = p;
     const blok = $('lvl-blok'), tinggi = p > 0.6;
     blok.style.background = p < 0.3 ? 'var(--hijau)' : p <= 0.6 ? 'var(--kuning)' : 'var(--merah)';
-    blok.style.color = '#0B0F14';
-    blok.querySelectorAll('.lubang').forEach((r) => r.setAttribute('fill', p < 0.3 ? '#6FD3A8' : p <= 0.6 ? '#FFC24B' : '#FF5D5D'));
+    blok.style.color = p > 0.6 ? '#fff' : '#000';
+    blok.querySelectorAll('.lubang').forEach((r) => r.setAttribute('fill', p < 0.3 ? '#BBD75E' : p <= 0.6 ? '#EA9330' : '#B76545'));
   }
 
   // ---------- prediksi ----------
@@ -123,13 +123,13 @@
       const cur = Math.min(hi, Math.max(lo, +booking[fitur]));
       const curP = pctSekarang;
       $('wi').innerHTML = `
-        <rect x="46" y="${Y(1)}" width="380" height="${Y(0.6) - Y(1)}" fill="#FF5D5D" opacity=".14"/>
-        <rect x="46" y="${Y(0.6)}" width="380" height="${Y(0.3) - Y(0.6)}" fill="#FFC24B" opacity=".14"/>
-        <line x1="46" y1="20" x2="46" y2="196" stroke="#EEF2F6" stroke-width="2"/><line x1="46" y1="196" x2="426" y2="196" stroke="#EEF2F6" stroke-width="2"/>
-        ${[0.3, 0.6].map((p) => `<text x="8" y="${Y(p) + 4}" fill="#EEF2F6" font-size="12" font-weight="600">${p * 100}%</text>`).join('')}
-        <text x="46" y="216" fill="#EEF2F6" font-size="12" font-weight="600">${SG.id(lo)}</text><text x="426" y="216" fill="#EEF2F6" font-size="12" font-weight="600" text-anchor="end">${SG.id(hi)} ${cfg.unit}</text>
-        <path d="${d}" fill="none" stroke="#C9F24D" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${SG.reduce() ? 0 : 1}" id="wi-garis" style="transition:stroke-dashoffset 1s ease-out"/>
-        <rect x="${X(cur) - 7}" y="${Y(curP) - 7}" width="14" height="14" fill="#EEF2F6"/>`;
+        <rect x="46" y="${Y(1)}" width="380" height="${Y(0.6) - Y(1)}" fill="#B76545" opacity=".16"/>
+        <rect x="46" y="${Y(0.6)}" width="380" height="${Y(0.3) - Y(0.6)}" fill="#EA9330" opacity=".18"/>
+        <line x1="46" y1="20" x2="46" y2="196" stroke="#000" stroke-width="2"/><line x1="46" y1="196" x2="426" y2="196" stroke="#000" stroke-width="2"/>
+        ${[0.3, 0.6].map((p) => `<text x="8" y="${Y(p) + 4}" fill="#000" font-size="12" font-weight="600">${p * 100}%</text>`).join('')}
+        <text x="46" y="216" fill="#000" font-size="12" font-weight="600">${SG.id(lo)}</text><text x="426" y="216" fill="#000" font-size="12" font-weight="600" text-anchor="end">${SG.id(hi)} ${cfg.unit}</text>
+        <path d="${d}" fill="none" stroke="#B76545" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${SG.reduce() ? 0 : 1}" id="wi-garis" style="transition:stroke-dashoffset 1s ease-out"/>
+        <rect x="${X(cur) - 7}" y="${Y(curP) - 7}" width="14" height="14" fill="#000"/>`;
       requestAnimationFrame(() => { const g = $('wi-garis'); if (g) g.style.strokeDashoffset = 0; });
       const a = r.titik[0][1], b = r.titik[r.titik.length - 1][1];
       $('wi-ket').textContent = `Jika ${cfg.judul} diubah dari ${SG.id(lo)} ke ${SG.id(hi)} ${cfg.unit} (data lain tetap), peluang batal bergerak dari ${Math.round(a * 100)}% ke ${Math.round(b * 100)}%.`;

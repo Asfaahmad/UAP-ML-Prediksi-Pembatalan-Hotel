@@ -69,6 +69,18 @@
     requestAnimationFrame(f);
   };
 
+  // ---------- menu HP ----------
+  function pasangMenu() {
+    const btn = document.getElementById('menu-btn'), bar = document.getElementById('navbar');
+    if (!btn || !bar) return;
+    btn.addEventListener('click', () => {
+      const buka = !bar.classList.contains('buka');
+      bar.classList.toggle('buka', buka);
+      btn.setAttribute('aria-expanded', String(buka));
+      btn.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu');
+    });
+  }
+
   // ---------- pindah halaman ----------
   // Peramban dengan view transition lintas halaman (Chrome, Edge, Safari baru) menganimasikan sendiri lewat CSS.
   // Peramban lain memakai cadangan: isi halaman memudar kabur dulu, baru pindah.
@@ -114,6 +126,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     pasangTransisi();
+    pasangMenu();
     const kembali = document.querySelector('[data-kembali]');
     if (kembali) kembali.addEventListener('click', (e) => {
       e.preventDefault();
@@ -125,12 +138,12 @@
   });
 })();
 
-/* layar sinema: video diam (poster saja) bila pengguna minta gerakan dikurangi */
+/* video latar: diam (poster saja) bila pengguna minta gerakan dikurangi */
 (function () {
-  const v = document.querySelector('.layar video');
-  if (!v) return;
+  const vs = [...document.querySelectorAll('video[autoplay]')];
+  if (!vs.length) return;
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
-  const atur = () => { if (mq.matches) { v.pause(); v.removeAttribute('autoplay'); } else { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  const atur = () => vs.forEach((v) => { if (mq.matches) { v.pause(); v.removeAttribute('autoplay'); } else { const p = v.play(); if (p && p.catch) p.catch(() => {}); } });
   atur();
   if (mq.addEventListener) mq.addEventListener('change', atur);
 })();

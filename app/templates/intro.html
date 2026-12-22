@@ -1,48 +1,155 @@
 {% extends "base.html" %}
-{% block title %}Malam ini, kamar mana yang akan kosong?{% endblock %}
+{% block title %}Lobi{% endblock %}
 {% block head %}
 <style>
-.intro { position: relative; min-height: calc(100vh - 96px); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 clamp(16px, 4vw, 56px) clamp(24px, 6vh, 64px); }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
-.intro .judul { position: relative; z-index: 2; max-width: min(640px, 52vw); pointer-events: none; }
-.intro .judul > * { pointer-events: auto; }
-.intro h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: .95; letter-spacing: -.05em; }
-.intro p { margin: 18px 0 0; font-size: 18px; max-width: 46ch; color: var(--abu); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.chip { display: inline-flex; gap: 8px; align-items: center; background: rgba(22,28,36,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 999px; padding: 7px 13px; font-size: 14.5px; font-weight: 500; }
-.chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.aksi .btn { min-width: 200px; }
-.hud { position: absolute; z-index: 2; right: clamp(16px, 4vw, 56px); top: 24px; text-align: right; color: var(--abu-2); line-height: 1.85; }
-.hud b { font-weight: 500; color: var(--tinta); }
-.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--tinta); color: var(--latar); padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; opacity: 0; transition: opacity .15s; max-width: 240px; }
+/* ---------- pembuka: video meja resepsionis + coretan tangan ---------- */
+.hero { position: relative; height: calc(100svh - 57px); min-height: 520px; max-height: 900px; overflow: hidden; background: #2a2622; }
+.hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%), linear-gradient(0deg, rgba(0,0,0,.45), transparent 45%); }
+.hero .isi { position: absolute; z-index: 2; left: clamp(16px, 4vw, 48px); bottom: clamp(28px, 7vh, 72px); max-width: 640px; color: #fff; }
+.hero h1 { font-size: clamp(54px, 7.4vw, 108px); line-height: .88; text-shadow: 0 3px 24px rgba(0,0,0,.35); }
+.hero p { margin: 18px 0 0; max-width: 48ch; font-size: 15px; color: #F3EAD2; }
+.hero .aksi { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.hero .btn-garis { background: transparent; color: #fff; border-color: #fff; }
+.hero .btn-garis:hover { background: #fff; color: #000; }
+.doodle { position: absolute; z-index: 2; color: #fff; pointer-events: none; }
+.doodle .tulis { font-family: var(--tangan); font-size: 26px; fill: #fff; stroke: none; text-transform: uppercase; }
+.papan-tanda { position: absolute; z-index: 2; background: #000; color: #fff; font-family: var(--tangan); text-transform: uppercase; font-size: 22px; line-height: 1; padding: 8px 12px; transform: rotate(-3deg); border: 2px solid #fff; }
+
+/* ---------- belah dua: gedung 3D + menu angka ---------- */
+.belah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: var(--tebal); }
+.panel-gedung { position: relative; min-height: 640px; background: #E7E1D3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); border-right: var(--tebal); overflow: hidden; }
+.panel-gedung h2 { position: absolute; z-index: 2; left: 28px; top: 26px; font-size: clamp(34px, 3.6vw, 48px); }
+.panel-gedung canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.panel-gedung .hint { position: absolute; z-index: 2; left: 28px; bottom: 22px; font-size: 12px; text-transform: uppercase; color: var(--karat); }
+.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--krem); color: #000; border: 1px solid #000; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; opacity: 0; transition: opacity .15s; max-width: 240px; }
 .tip.ada { opacity: 1; }
-@media (max-width: 900px) { .intro { min-height: calc(100vh - 132px); } .intro .judul { max-width: none; } .hud { display: none; } .intro p { font-size: 16px; } .aksi .btn { flex: 1; min-width: 0; } }
+.panel-menu { background: var(--khaki); padding: 34px clamp(18px, 4vw, 56px); display: flex; flex-direction: column; gap: 22px; }
+.panel-menu > p { margin: 0; max-width: 52ch; }
+.daftar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.daftar div { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px dashed #000; text-transform: uppercase; font-size: 13px; }
+.daftar b { font-family: var(--tangan); font-size: 30px; font-weight: 400; min-width: 52px; line-height: 1; }
+.daftar i { width: 14px; height: 18px; border: 1px solid #000; flex: none; }
+.bahan { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #000; border-left: 1px solid #000; }
+.bahan div { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 11px; text-transform: uppercase; line-height: 1.25; }
+.bahan svg { width: 26px; height: 26px; }
+.lanjut { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: baseline; font-size: 13.5px; }
+
+/* ---------- strip geser: kartu kunci kamar ---------- */
+.strip { position: relative; background: var(--khaki); border-top: var(--tebal); padding: 34px 0 0; transition: background-color .45s ease; overflow: hidden; }
+.strip .kepala { padding: 0 clamp(16px, 4vw, 48px); display: flex; flex-direction: column; gap: 6px; }
+.strip h2 { font-size: clamp(38px, 4.4vw, 60px); }
+.geser-hint { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--karat); margin-top: 8px; }
+.geser-hint button { border: 0; background: none; color: inherit; font: 500 24px var(--ketik); cursor: pointer; min-width: 44px; min-height: 44px; }
+.geser-hint span { font-family: var(--tangan); font-size: 20px; text-transform: uppercase; }
+.geser-hint button:first-child { animation: colek-kiri 1.6s ease-in-out infinite; }
+.geser-hint button:last-child { animation: colek-kanan 1.6s ease-in-out infinite; }
+@keyframes colek-kiri { 50% { transform: translateX(-5px); } }
+@keyframes colek-kanan { 50% { transform: translateX(5px); } }
+.rel { display: flex; gap: 26px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding: 46px clamp(16px, 4vw, 48px) 120px; scrollbar-width: none; cursor: grab; }
+.rel::-webkit-scrollbar { display: none; }
+.rel.seret { cursor: grabbing; scroll-snap-type: none; }
+.rel.seret .kunci { pointer-events: none; }
+.kunci { flex: none; width: 210px; scroll-snap-align: center; position: relative; background: #fff; color: #000; text-decoration: none; padding: 34px 18px 0; border-radius: 22px 22px 6px 6px; box-shadow: 0 0 0 7px #fff, 0 10px 24px rgba(0,0,0,.22); transform: rotate(var(--r, 0deg)); transition: transform .35s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; outline: none; animation: masuk-kunci .7s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: var(--d, 0s); }
+.kunci::before { content: ""; position: absolute; left: 50%; top: 12px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid #000; background: var(--khaki); }
+.kunci:hover, .kunci:focus-visible { transform: rotate(0deg) translateY(-14px) scale(1.04); box-shadow: 0 0 0 7px #fff, 0 22px 40px rgba(0,0,0,.28); }
+.kunci:focus-visible { box-shadow: 0 0 0 7px #fff, 0 0 0 10px #000; }
+@keyframes masuk-kunci { from { opacity: 0; transform: translateY(60px) rotate(calc(var(--r, 0deg) * 3)); } }
+.kunci .no { font-size: 11px; text-transform: uppercase; color: var(--abu); text-align: center; }
+.kunci .negara { font-family: var(--tangan); font-size: 64px; line-height: .95; text-align: center; margin: 6px 0 2px; }
+.kunci .rinci { font-size: 12px; text-align: center; color: var(--abu); line-height: 1.45; min-height: 52px; }
+.kunci .pita { margin: 14px -18px 0; padding: 10px 0 12px; text-align: center; border-top: 1px solid #000; border-radius: 0 0 6px 6px; }
+.kunci .pita b { font-family: var(--tangan); font-size: 40px; font-weight: 400; line-height: 1; }
+.kunci .pita small { display: block; font-size: 11px; text-transform: uppercase; }
+.label-tamu { position: absolute; left: 50%; bottom: 34px; transform: translate(-50%, 10px); background: var(--krem); border: 1px solid #000; padding: 8px 14px; font-family: var(--tangan); font-size: 22px; text-transform: uppercase; line-height: 1.1; text-align: center; max-width: calc(100% - 32px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.label-tamu.ada { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- papan pengumuman ---------- */
+.papan-wrap { background: #EDE6D8; border-top: var(--tebal); padding: 54px clamp(16px, 4vw, 48px) 60px; }
+.papan { position: relative; max-width: 1080px; margin: 0 auto; min-height: 430px; background: #A88F78 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0 0.15 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); border: 10px solid #3B2A1E; box-shadow: inset 0 0 0 2px #2A1C12, 0 18px 0 -6px #5C3B26, 0 24px 30px rgba(0,0,0,.25); padding: 116px 30px 70px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; justify-content: center; }
+.papan .label { position: absolute; left: 22px; top: 22px; background: #000; color: #fff; font-family: var(--tangan); font-size: 24px; text-transform: uppercase; padding: 6px 12px; transform: rotate(-4deg); }
+.papan .label + .label { top: 62px; left: 30px; background: #fff; color: #000; font-size: 18px; transform: rotate(-2deg); }
+.poster { position: relative; width: 210px; min-height: 250px; padding: 22px 18px; color: #000; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transform: rotate(var(--r)); box-shadow: 0 8px 16px rgba(0,0,0,.3); transition: transform .3s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; margin-top: var(--t, 0); }
+.poster::before { content: ""; position: absolute; left: 50%; top: -8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a73, #b0301b); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+.poster:hover, .poster:focus-visible { transform: rotate(0) translateY(-8px) scale(1.05); box-shadow: 0 18px 28px rgba(0,0,0,.35); z-index: 2; }
+.poster b { font-family: var(--tangan); font-size: 66px; line-height: .9; font-weight: 400; }
+.poster span { font-family: var(--tangan); font-size: 22px; text-transform: uppercase; line-height: 1.05; }
+.poster small { font-size: 12px; line-height: 1.4; }
+.stiker.hash { right: 30px; top: 34px; }
+.stiker { position: absolute; font-family: var(--tangan); text-transform: uppercase; background: #fff; color: #000; padding: 6px 10px; font-size: 17px; box-shadow: 0 3px 6px rgba(0,0,0,.25); }
+
+@media (prefers-reduced-motion: reduce) { .geser-hint button { animation: none !important; } .kunci { animation: none; } .strip { transition: none; } }
+@media (max-width: 960px) {
+  .belah { grid-template-columns: 1fr; }
+  .panel-gedung { min-height: 460px; border-right: 0; border-bottom: var(--tebal); }
+  .bahan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .papan { padding-top: 160px; }
+  .stiker.hash { top: 108px; right: 16px; }
+  .doodle.d-sembunyi, .papan-tanda { display: none; }
+}
+@media (max-width: 520px) { .daftar { grid-template-columns: 1fr; } .hero .aksi .btn { flex: 1; } }
 </style>
 {% endblock %}
 {% block content %}
-<section class="intro" aria-labelledby="h-intro">
-  <canvas id="gl" role="img" aria-label="Gedung hotel 3D: 168 jendela, masing-masing satu booking dari data test, diwarnai menurut peluang batal"></canvas>
-  <div class="hud mono" aria-hidden="true">
-    <div>BOOKING_DIPINDAI: <b id="d-n">0</b>/<span id="d-total">168</span></div>
-    <div>MODEL: <b>FFNN ▸ ONLINE</b></div>
-    <div>DATA_TEST: <b>MEI–AGT 2017</b></div>
-    <div>SERET: <b>PUTAR GEDUNG</b></div>
-  </div>
-  <div class="judul">
+<section class="polos hero" aria-labelledby="h-intro">
+  <video autoplay muted loop playsinline preload="auto" poster="{{ url_for('static', filename='video/prediksi.jpg') }}" src="{{ url_for('static', filename='video/prediksi.mp4') }}" aria-hidden="true"></video>
+  <div class="papan-tanda" style="left:8%;top:14%" aria-hidden="true">Check-in di sini</div>
+  <div class="papan-tanda" style="right:9%;top:12%;transform:rotate(2deg)" aria-hidden="true">Batal? kabari ya</div>
+  <svg class="doodle coretan gambar d-sembunyi" aria-hidden="true" viewBox="0 0 300 200" style="right:8%;bottom:16%;width:min(300px,26vw)">
+    <text class="tulis" x="40" y="40">Cek booking</text><text class="tulis" x="78" y="70">di sini</text>
+    <path d="M150 84c-6 34-34 70-96 86"/><path d="M70 160l-18 10 16 12"/>
+    <path d="M232 26l6 12 13 2-10 9 2 13-11-6-11 6 2-13-10-9 13-2z"/>
+  </svg>
+  <svg class="doodle coretan gambar d-sembunyi" aria-hidden="true" viewBox="0 0 200 260" style="left:52%;top:18%;width:min(170px,14vw);opacity:.9">
+    <path d="M20 30c50-6 110-8 160-2l-4 200c-50 6-110 6-156 0z"/><path d="M36 48c40-4 88-4 128 0l-2 164c-42 4-86 4-124 0z"/><path d="M146 130h6"/>
+  </svg>
+  <div class="isi">
     <h1 id="h-intro">Malam ini, kamar mana yang akan kosong?</h1>
-    <p>Setiap jendela gedung ini adalah satu booking asli dari data test 2017, diwarnai menurut peluang batal dari FFNN. Seret untuk memutar gedung, arahkan ke jendela untuk melihat bookingnya.</p>
-    <div class="chips" id="legenda">
-      <span class="chip"><i style="background:var(--merah)"></i><b id="n-tinggi">0</b> berisiko tinggi, di atas 60%</span>
-      <span class="chip"><i style="background:var(--kuning)"></i><b id="n-sedang">0</b> sedang, 30–60%</span>
-      <span class="chip"><i style="background:#DDE8F5"></i><b id="n-rendah">0</b> rendah, di bawah 30%</span>
-    </div>
+    <p>StayGuard menebak peluang sebuah booking hotel dibatalkan, menjelaskan alasannya, dan menyarankan tindakan. Dilatih dengan 78.589 booking asli dari dua hotel di Portugal.</p>
     <div class="aksi">
-      <a href="/model" class="btn btn-emas">Masuk</a>
-      <a href="/prediksi" class="btn btn-garis">Lewati intro</a>
+      <a href="/prediksi" class="btn btn-emas">Cek booking</a>
+      <a href="/model" class="btn btn-garis">Pilih model</a>
     </div>
+  </div>
+</section>
+
+<section class="polos belah" aria-labelledby="h-gedung">
+  <div class="panel-gedung" id="panel-gedung">
+    <h2 id="h-gedung">168 kamar malam ini</h2>
+    <canvas id="gl" role="img" aria-label="Sketsa gedung hotel 3D: 168 jendela, masing-masing satu booking dari data test, diwarnai menurut peluang batal"></canvas>
+    <span class="hint">Seret untuk memutar · arahkan ke jendela</span>
+  </div>
+  <div class="panel-menu">
+    <p>Setiap jendela gedung di samping adalah satu booking asli dari periode test (Mei–Agustus 2017). Warnanya peluang batal menurut FFNN. Pilih tingkat risiko untuk menyorot jendelanya.</p>
+    <div class="tab-kotak" role="group" aria-label="Sorot tingkat risiko" id="filter">
+      <button type="button" data-f="semua" aria-pressed="true">Semua</button><button type="button" data-f="2" aria-pressed="false">Tinggi</button><button type="button" data-f="1" aria-pressed="false">Sedang</button><button type="button" data-f="0" aria-pressed="false">Rendah</button>
+    </div>
+    <div class="daftar" id="daftar"></div>
+    <div>
+      <p class="ket" style="margin:0 0 10px;text-align:center">Yang dibaca model dari setiap booking</p>
+      <div class="bahan" id="bahan"></div>
+    </div>
+    <div class="lanjut"><span>Lanjut ke:</span><a class="tautan" href="/model">Pilih model</a><a class="tautan" href="/prediksi">Cek booking</a><a class="tautan" href="/evaluasi">Laporan</a></div>
   </div>
   <div class="tip" id="tip" role="status"></div>
+</section>
+
+<section class="polos strip" id="strip" aria-labelledby="h-strip">
+  <div class="kepala">
+    <h2 id="h-strip">Tamu-tamu malam ini</h2>
+    <p style="margin:0;max-width:60ch">Kartu kunci 24 booking asli. Arahkan atau ketuk kartunya untuk melihat ceritanya.</p>
+  </div>
+  <div class="geser-hint"><button type="button" id="kiri" aria-label="Geser ke kiri">&lt;&lt;</button><span>Geser untuk melihat lainnya</span><button type="button" id="kanan" aria-label="Geser ke kanan">&gt;&gt;</button></div>
+  <div class="rel" id="rel" tabindex="0" aria-label="Kartu booking, geser ke samping"></div>
+  <div class="label-tamu" id="label-tamu" aria-live="polite"></div>
+</section>
+
+<section class="polos papan-wrap" aria-labelledby="h-papan">
+  <div class="papan" id="papan">
+    <span class="label" id="h-papan">Kabar night audit</span><span class="label">Hasil uji di data test</span>
+    <span class="stiker hash" style="transform:rotate(6deg)">#erroranalysis</span>
+    <span class="stiker" style="right:40px;bottom:26px;transform:rotate(-3deg);background:var(--jingga)">Dari Lisbon &amp; Algarve</span>
+  </div>
 </section>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/vendor/three.min.js') }}"></script><script src="{{ url_for('static', filename='js/intro.js') }}"></script>{% endblock %}

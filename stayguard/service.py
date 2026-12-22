@@ -55,8 +55,11 @@ class Layanan:
         src = pd.read_parquet(tp) if tp.exists() else pd.read_csv(ROOT / "tests/fixtures/sample.csv")
         src = src.sample(168, random_state=7, replace=len(src) < 168)
         probs = self.preds["ffnn"].predict_proba(src)
-        kamar = [{"p": int(round(float(q) * 100)), "hotel": h, "negara": str(n), "batal": int(b)}
-                 for q, h, n, b in zip(probs, src["hotel"], src["country"], src["is_canceled"])]
+        malam = src["stays_in_weekend_nights"] + src["stays_in_week_nights"]
+        kamar = [{"p": int(round(float(q) * 100)), "hotel": h, "negara": str(n), "batal": int(b),
+                  "lead": int(lt), "malam": int(m), "segmen": str(sg)}
+                 for q, h, n, b, lt, m, sg in zip(probs, src["hotel"], src["country"], src["is_canceled"],
+                                                  src["lead_time"], malam, src["market_segment"])]
         return {"kamar": kamar, "tinggi": sum(k["p"] > 60 for k in kamar),
                 "sedang": sum(30 <= k["p"] <= 60 for k in kamar), "rendah": sum(k["p"] < 30 for k in kamar)}
 

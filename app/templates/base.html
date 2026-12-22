@@ -1,29 +1,27 @@
 <!doctype html>
-<html lang="id" class="sinema">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}StayGuard{% endblock %} · StayGuard</title>
 <meta name="description" content="Prediksi risiko pembatalan reservasi hotel dengan FFNN, TabNet, dan XGBoost, lengkap dengan penjelasan SHAP.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111316'/%3E%3Ccircle cx='11' cy='16' r='6' fill='none' stroke='%23C9F24D' stroke-width='3'/%3E%3Cpath d='M17 16h11M24 16v5' stroke='%23C9F24D' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%234A4A4A'/%3E%3Cpath d='M7 23h18M9 22c0-6 3-10 7-10s7 4 7 10M16 9v3' fill='none' stroke='%23EA9330' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/static/fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/stayguard.css') }}">
 {% block head %}{% endblock %}
 </head>
-<body class="sinema {% block body_class %}{% endblock %}">
-{% set klip = halaman if halaman in ['model', 'prediksi', 'evaluasi', 'data'] else 'lobi' %}
-<div class="layar" aria-hidden="true">
-  <video autoplay muted loop playsinline preload="auto" poster="{{ url_for('static', filename='video/' ~ klip ~ '.jpg') }}" src="{{ url_for('static', filename='video/' ~ klip ~ '.mp4') }}"></video>
-</div>
+<body class="{% block body_class %}{% endblock %}">
 {% block header %}
 {% set lantai = [('/', 'L', 'Lobi'), ('/model', '1', 'Model'), ('/prediksi', '2', 'Prediksi'), ('/evaluasi', '3', 'Evaluasi'), ('/data', '4', 'Data')] %}
-<header class="navbar">
-  <nav aria-label="Halaman">
+<header class="navbar" id="navbar">
+  <a href="/" class="merek" aria-label="StayGuard, ke lobi">
+    <svg viewBox="0 0 32 32" aria-hidden="true" class="coretan" style="color:#fff"><path d="M5 25.5c7-.6 15-.5 22 .2"/><path d="M7.5 24.5c-.4-7.2 3.4-12.6 8.6-12.7 5.2-.1 8.7 5.3 8.3 12.4"/><path d="M15.8 11.6l.2-3.4M13.4 7.9c1.6-.4 3.3-.4 5 .1"/><path d="M11 20.5c.3-2.6 1.6-4.6 3.6-5.6"/></svg>
+    StayGuard
+  </a>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-utama" aria-label="Buka menu"><span></span><span></span></button>
+  <nav aria-label="Halaman" id="menu-utama">
     {% for href, no, nama in lantai %}<a href="{{ href }}" {% if href == '/' + (halaman or '') %}aria-current="page"{% endif %}>{{ nama }}</a>{% endfor %}
   </nav>
-  <a href="/" class="merek" aria-label="StayGuard, ke lobi"><i aria-hidden="true"></i>StayGuard</a>
   <div class="kanan-bar">
     <a href="/model" class="model-aktif chip-model" aria-label="Model yang dipakai, buka halaman model"><small>MODEL AKTIF</small><b>…</b><em></em></a>
     <a href="/prediksi" class="cta">Cek booking</a>
@@ -31,6 +29,40 @@
 </header>
 {% endblock %}
 <main>{% block content %}{% endblock %}</main>
+{% block footer %}
+<footer class="kaki">
+  <div class="kaki-isi">
+    <div>
+      <h3>StayGuard</h3>
+      <svg viewBox="0 0 220 120" class="coretan" aria-hidden="true" style="width:220px;max-width:100%;color:#000">
+        <path d="M14 112h192"/><path d="M30 111V44l80-30 80 30v67"/><path d="M22 47l88-36 89 36"/>
+        <path d="M48 58h22v18H48zM99 58h22v18H99zM150 58h22v18h-22zM48 86h22v18H48zM150 86h22v18h-22z"/>
+        <path d="M98 111V88c0-7 5-11 12-11s12 4 12 11v23"/><path d="M95 40c4-4 26-4 30 0"/><path d="M86 30h48"/>
+      </svg>
+      <p class="ket" style="margin:10px 0 0;max-width:34ch">Prediksi risiko pembatalan booking hotel. Data: Hotel Booking Demand (Antonio dkk., 2019), dua hotel di Portugal, 2015–2017.</p>
+    </div>
+    <div>
+      <h3>Halaman</h3>
+      <ul>
+        <li><a href="/">Lobi</a></li><li><a href="/model">Pilih model</a></li><li><a href="/prediksi">Cek booking</a></li><li><a href="/evaluasi">Laporan night audit</a></li><li><a href="/data">Arsip data</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Proyek</h3>
+      <ul>
+        <li><a href="https://github.com/Asfaahmad/UAP-ML-Prediksi-Pembatalan-Hotel">Kode di GitHub</a></li>
+        <li><a href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand">Dataset di Kaggle</a></li>
+        <li>FFNN · TabNet · XGBoost · Ensemble</li>
+      </ul>
+      <div class="kotak-aksi">
+        <a href="/prediksi"><span>Satu booking, satu jawaban</span><b>Cek booking</b></a>
+        <a href="/evaluasi"><span>Skor, kesalahan, dampak</span><b>Baca laporan</b></a>
+      </div>
+    </div>
+  </div>
+  <div class="kaki-bawah"><span>© 2026 Asfa Ahmad</span><span>UAP Praktikum Machine Learning, Informatika UMM</span><span>Video: Mixkit</span></div>
+</footer>
+{% endblock %}
 <script src="{{ url_for('static', filename='js/core.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>

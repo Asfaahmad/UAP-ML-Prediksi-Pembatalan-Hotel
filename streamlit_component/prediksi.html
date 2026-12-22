@@ -1,74 +1,73 @@
 <!doctype html>
-<html lang="id" class="sinema">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meja resepsionis: prediksi risiko pembatalan · StayGuard</title>
 <meta name="description" content="Prediksi risiko pembatalan reservasi hotel dengan FFNN, TabNet, dan XGBoost, lengkap dengan penjelasan SHAP.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111316'/%3E%3Ccircle cx='11' cy='16' r='6' fill='none' stroke='%23C9F24D' stroke-width='3'/%3E%3Cpath d='M17 16h11M24 16v5' stroke='%23C9F24D' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%234A4A4A'/%3E%3Cpath d='M7 23h18M9 22c0-6 3-10 7-10s7 4 7 10M16 9v3' fill='none' stroke='%23EA9330' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="static/fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="static/css/stayguard.css">
 
 <style>
-.meja { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 16px; align-items: start; }
-.form-reg, .hasil-atas, .hasil-tengah > section, .whatif { background: var(--kertas); border-radius: var(--radius); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.form-reg { padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+.meja { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 0; align-items: stretch; border: var(--tebal); background: #fff; }
+.form-reg { padding: 26px; display: flex; flex-direction: column; gap: 22px; background: var(--khaki); border-right: var(--tebal); }
 .form-reg .atas { display: flex; flex-direction: column; gap: 14px; }
-.form-reg h2 { font-size: 30px; }
-.tombol-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-reg h2 { font-size: 40px; }
+.tombol-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.tombol-dua .btn + .btn { border-left: 0; }
 .grup-isian { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
-.hasil { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.hasil-atas { display: grid; grid-template-columns: minmax(0, 1fr) 260px; overflow: hidden; }
-.besar { padding: 24px 28px 22px; display: flex; flex-direction: column; gap: 14px; }
-.besar .judul { font-weight: 500; font-size: 16px; color: var(--abu); }
-.besar .angka-wrap { overflow: hidden; line-height: .82; white-space: nowrap; }
-.besar .angka { font-size: clamp(130px, 16vw, 230px); }
-.besar .persen { font-weight: 600; font-size: clamp(54px, 6.4vw, 92px); vertical-align: top; letter-spacing: -.04em; }
+.hasil { display: flex; flex-direction: column; min-width: 0; }
+.hasil-atas { display: grid; grid-template-columns: minmax(0, 1fr) 250px; border-bottom: 1px solid #000; }
+.besar { padding: 24px 28px 22px; display: flex; flex-direction: column; gap: 12px; }
+.besar .judul { font-size: 12.5px; text-transform: uppercase; color: var(--abu); }
+.besar .angka-wrap { overflow: hidden; line-height: .8; white-space: nowrap; }
+.besar .angka { font-size: clamp(150px, 17vw, 250px); }
+.besar .persen { font-family: var(--tangan); font-size: clamp(64px, 7vw, 100px); vertical-align: top; }
 .skala { position: relative; height: 34px; margin-top: 6px; }
-.skala .zona { position: absolute; top: 12px; height: 10px; }
-.skala .zona:first-of-type { border-radius: 999px 0 0 999px; }
-.skala .zona:nth-of-type(3) { border-radius: 0 999px 999px 0; }
-.skala .penanda { position: absolute; top: 2px; width: 4px; height: 30px; border-radius: 2px; background: var(--tinta); transition: left 1s cubic-bezier(.25, 1.2, .45, 1); }
-.skala .lbl { position: absolute; top: 38px; font-size: 12.5px; color: var(--abu); transform: translateX(-50%); }
-.blok-tingkat { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background: var(--kabut); transition: background .4s; }
-.blok-tingkat .teks { font-weight: 600; font-size: 38px; line-height: 1; letter-spacing: -.04em; }
-.hasil-tengah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-.hasil-tengah > section { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
-.hasil h2 { font-size: 24px; letter-spacing: -.03em; }
-.faktor { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; border-top: 1px solid var(--garis-c); padding-top: 10px; font-size: 14.5px; }
+.skala .zona { position: absolute; top: 12px; height: 12px; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.skala .zona:first-of-type { border-left: 1px solid #000; }
+.skala .zona:nth-of-type(3) { border-right: 1px solid #000; }
+.skala .penanda { position: absolute; top: 0; width: 4px; height: 34px; background: #000; transition: left 1s cubic-bezier(.25, 1.2, .45, 1); }
+.skala .lbl { position: absolute; top: 38px; font-size: 11.5px; color: var(--abu); transform: translateX(-50%); }
+.blok-tingkat { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background: var(--krem); border-left: 1px solid #000; transition: background .4s; }
+.blok-tingkat .teks { font-family: var(--tangan); font-size: 44px; line-height: .95; text-transform: uppercase; }
+.hasil-tengah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid #000; }
+.hasil-tengah > section { border: 0; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.hasil-tengah > section + section { border-left: 1px solid #000; }
+.hasil h2 { font-size: 30px; }
+.faktor { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; border-top: 1px dashed #000; padding-top: 10px; font-size: 13.5px; }
 .faktor .bar { position: relative; height: 12px; grid-column: 1; }
-.faktor .bar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--tinta); }
-.faktor .isi-bar { position: absolute; top: 0; height: 12px; width: 0; border-radius: 6px; transition: width .7s cubic-bezier(.2, .9, .3, 1), left .7s cubic-bezier(.2, .9, .3, 1); }
-.faktor .nilai { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-weight: 600; font-size: 18px; }
-.saran-item { display: grid; grid-template-columns: 36px 1fr; gap: 12px; border-top: 1px solid var(--garis-c); padding-top: 12px; font-size: 16px; line-height: 1.45; }
-.saran-item b { width: 30px; height: 30px; border-radius: 50%; background: var(--limau); color: var(--latar); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
-.whatif { padding: 24px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
-.whatif select { height: 46px; width: 100%; border: 0; border-radius: 10px; background: var(--kabut); padding: 0 12px; font: 600 16px var(--teks); color: var(--tinta); }
-.pesan { font-size: 14.5px; color: var(--abu); }
-.nilai-booking { margin: 22px 0 0; font-size: 15px; color: var(--abu); line-height: 1.5; }
-.nilai-booking b { color: var(--tinta); font-weight: 600; }
-.label-asli { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--kabut); }
+.faktor .bar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #000; }
+.faktor .isi-bar { position: absolute; top: 0; height: 12px; width: 0; border: 1px solid #000; transition: width .7s cubic-bezier(.2, .9, .3, 1), left .7s cubic-bezier(.2, .9, .3, 1); }
+.faktor .nilai { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-family: var(--tangan); font-size: 24px; }
+.saran-item { display: grid; grid-template-columns: 36px 1fr; gap: 12px; border-top: 1px dashed #000; padding-top: 12px; font-size: 14.5px; line-height: 1.5; }
+.saran-item b { width: 30px; height: 30px; border: 1px solid #000; background: var(--jingga); display: grid; place-items: center; font-family: var(--tangan); font-weight: 400; font-size: 20px; }
+.whatif { border: 0 !important; padding: 24px !important; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; align-items: start; }
+.whatif select { height: 44px; width: 100%; border: 1px solid #000; background: #fff; padding: 0 10px; font: 500 14.5px var(--ketik); color: #000; }
+.pesan { font-size: 13.5px; color: var(--abu); }
+.nilai-booking { margin: 22px 0 0; font-size: 13.5px; color: var(--abu); line-height: 1.55; }
+.nilai-booking b { color: #000; font-weight: 600; }
+.label-asli { display: inline-block; padding: 5px 10px; border: 1px solid #000; font-size: 12.5px; text-transform: uppercase; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .skala .penanda, .faktor .isi-bar, .blok-tingkat { transition: none; } }
-@media (max-width: 1100px) { .meja { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .hasil-atas, .hasil-tengah, .whatif { grid-template-columns: 1fr; } .form-reg, .besar, .hasil-tengah > section, .whatif, .blok-tingkat { padding: 20px 16px; } }
-@media (max-width: 360px) { .grup-isian { grid-template-columns: 1fr; } .tombol-dua { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .meja { grid-template-columns: 1fr; } .form-reg { border-right: 0; border-bottom: var(--tebal); } }
+@media (max-width: 700px) { .hasil-atas, .hasil-tengah, .whatif { grid-template-columns: 1fr; } .blok-tingkat { border-left: 0; border-top: 1px solid #000; } .hasil-tengah > section + section { border-left: 0; border-top: 1px solid #000; } .form-reg, .besar, .hasil-tengah > section, .whatif, .blok-tingkat { padding: 20px 16px !important; } }
+@media (max-width: 360px) { .grup-isian { grid-template-columns: 1fr; } .tombol-dua { grid-template-columns: 1fr; } .tombol-dua .btn + .btn { border-left: 1px solid #000; border-top: 0; } }
 </style>
 
 </head>
-<body class="sinema ">
-
-<div class="layar" aria-hidden="true">
-  <video autoplay muted loop playsinline preload="auto" poster="static/video/prediksi.jpg" src="static/video/prediksi.mp4"></video>
-</div>
+<body class="">
 
 
-<header class="navbar">
-  <nav aria-label="Halaman">
+<header class="navbar" id="navbar">
+  <a href="index.html" class="merek" aria-label="StayGuard, ke lobi">
+    <svg viewBox="0 0 32 32" aria-hidden="true" class="coretan" style="color:#fff"><path d="M5 25.5c7-.6 15-.5 22 .2"/><path d="M7.5 24.5c-.4-7.2 3.4-12.6 8.6-12.7 5.2-.1 8.7 5.3 8.3 12.4"/><path d="M15.8 11.6l.2-3.4M13.4 7.9c1.6-.4 3.3-.4 5 .1"/><path d="M11 20.5c.3-2.6 1.6-4.6 3.6-5.6"/></svg>
+    StayGuard
+  </a>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-utama" aria-label="Buka menu"><span></span><span></span></button>
+  <nav aria-label="Halaman" id="menu-utama">
     <a href="index.html" >Lobi</a><a href="model.html" >Model</a><a href="prediksi.html" aria-current="page">Prediksi</a><a href="evaluasi.html" >Evaluasi</a><a href="data.html" >Data</a>
   </nav>
-  <a href="index.html" class="merek" aria-label="StayGuard, ke lobi"><i aria-hidden="true"></i>StayGuard</a>
   <div class="kanan-bar">
     <a href="model.html" class="model-aktif chip-model" aria-label="Model yang dipakai, buka halaman model"><small>MODEL AKTIF</small><b>…</b><em></em></a>
     <a href="prediksi.html" class="cta">Cek booking</a>
@@ -110,7 +109,7 @@
           <span id="asli"></span>
         </div>
         <div class="blok-tingkat" id="lvl-blok">
-          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true" id="lvl-ikon"><path d="M32 6 60 56H4z" fill="currentColor"/><rect x="29" y="24" width="6" height="18" fill="#1E2630" class="lubang"/><rect x="29" y="46" width="6" height="6" fill="#1E2630" class="lubang"/></svg>
+          <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true" id="lvl-ikon"><path d="M32 6 60 56H4z" fill="currentColor"/><rect x="29" y="24" width="6" height="18" fill="#F3EAD2" class="lubang"/><rect x="29" y="46" width="6" height="6" fill="#F3EAD2" class="lubang"/></svg>
           <div><div class="teks" id="lvl">Isi data lalu hitung</div><div id="batas" style="font-size:15px;margin-top:8px">Rendah di bawah 30%, sedang 30–60%, tinggi di atas 60%.</div></div>
         </div>
       </div>
@@ -144,6 +143,40 @@
   </div>
 </div>
 </main>
+
+<footer class="kaki">
+  <div class="kaki-isi">
+    <div>
+      <h3>StayGuard</h3>
+      <svg viewBox="0 0 220 120" class="coretan" aria-hidden="true" style="width:220px;max-width:100%;color:#000">
+        <path d="M14 112h192"/><path d="M30 111V44l80-30 80 30v67"/><path d="M22 47l88-36 89 36"/>
+        <path d="M48 58h22v18H48zM99 58h22v18H99zM150 58h22v18h-22zM48 86h22v18H48zM150 86h22v18h-22z"/>
+        <path d="M98 111V88c0-7 5-11 12-11s12 4 12 11v23"/><path d="M95 40c4-4 26-4 30 0"/><path d="M86 30h48"/>
+      </svg>
+      <p class="ket" style="margin:10px 0 0;max-width:34ch">Prediksi risiko pembatalan booking hotel. Data: Hotel Booking Demand (Antonio dkk., 2019), dua hotel di Portugal, 2015–2017.</p>
+    </div>
+    <div>
+      <h3>Halaman</h3>
+      <ul>
+        <li><a href="index.html">Lobi</a></li><li><a href="model.html">Pilih model</a></li><li><a href="prediksi.html">Cek booking</a></li><li><a href="evaluasi.html">Laporan night audit</a></li><li><a href="data.html">Arsip data</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Proyek</h3>
+      <ul>
+        <li><a href="https://github.com/Asfaahmad/UAP-ML-Prediksi-Pembatalan-Hotel">Kode di GitHub</a></li>
+        <li><a href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand">Dataset di Kaggle</a></li>
+        <li>FFNN · TabNet · XGBoost · Ensemble</li>
+      </ul>
+      <div class="kotak-aksi">
+        <a href="prediksi.html"><span>Satu booking, satu jawaban</span><b>Cek booking</b></a>
+        <a href="evaluasi.html"><span>Skor, kesalahan, dampak</span><b>Baca laporan</b></a>
+      </div>
+    </div>
+  </div>
+  <div class="kaki-bawah"><span>© 2026 Asfa Ahmad</span><span>UAP Praktikum Machine Learning, Informatika UMM</span><span>Video: Mixkit</span></div>
+</footer>
+
 <script src="static/js/bridge.js"></script>
 <script src="static/js/core.js"></script>
 <script src="static/js/prediksi.js"></script>

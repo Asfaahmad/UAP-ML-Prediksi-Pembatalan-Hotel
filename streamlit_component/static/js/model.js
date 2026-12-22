@@ -1,16 +1,16 @@
 /* Pilih model: tiga cakram 3D (ala A24). Seret, panah kiri/kanan, atau tombol di bawah. Enter membuka prediksi. */
 (async function () {
   const GAYA = {
-    xgb: { nama: 'XGBoost', kamar: '101', warna: ['#2B3440', '#8FA3B8'], param: 'SIMPUL POHON',
+    xgb: { nama: 'XGBoost', kamar: '101', warna: ['#4A4A4A', '#7F766F'], param: 'SIMPUL POHON',
       desc: 'Kumpulan pohon keputusan yang dibangun bertahap; tiap pohon memperbaiki kesalahan pohon sebelumnya. Dipakai sebagai pembanding (baseline).',
       arsitektur: 'Input 18 fitur numerik + one-hot 11 kolom kategori (118 kolom). Gradient boosting, early stopping pada data validasi.' },
-    ffnn: { nama: 'FFNN', kamar: '102', warna: ['#1B1F24', '#C9F24D'], param: 'PARAMETER',
+    ffnn: { nama: 'FFNN', kamar: '102', warna: ['#B76545', '#EA9330'], param: 'PARAMETER',
       desc: 'Jaringan saraf maju. Tiap kolom kategori (negara, agen, segmen…) diubah menjadi vektor embedding, digabung dengan fitur numerik, lalu masuk lapisan neuron.',
       arsitektur: 'Embedding per kategori → Linear → BatchNorm → ReLU → Dropout (diulang) → 1 neuron sigmoid. Loss BCE, optimizer AdamW, early stopping.' },
-    tabnet: { nama: 'TabNet', kamar: '103', warna: ['#30282A', '#FF8A6B'], param: 'PARAMETER',
+    tabnet: { nama: 'TabNet', kamar: '103', warna: ['#2F4B63', '#5D84A3'], param: 'PARAMETER',
       desc: 'Jaringan dengan attention bertahap: di tiap langkah keputusan, sebuah mask memilih fitur mana yang dilihat. Mask itu juga menjadi penjelasan bawaan.',
       arsitektur: 'Feature transformer + attentive transformer dengan sparsemax, beberapa decision step, Ghost BatchNorm. Kategori lewat embedding.' },
-    ensemble: { nama: 'Ensemble', kamar: '104', warna: ['#16213A', '#6FA8FF'], param: 'PARAMETER TOTAL',
+    ensemble: { nama: 'Ensemble', kamar: '104', warna: ['#1A1A1A', '#4A4A4A'], param: 'PARAMETER TOTAL',
       desc: 'Gabungan ketiga model: peluang batal dari XGBoost, FFNN, dan TabNet dirata-rata. Kesalahan satu model sering ditutup model lain, jadi skornya paling stabil.',
       arsitektur: 'Rata-rata sederhana (soft voting) dari tiga peluang. Tanpa training tambahan; waktu prediksi = jumlah waktu ketiga model.' },
   };
@@ -24,8 +24,8 @@
   function tampil(putar = true) {
     const m = list[sel], g = GAYA[m.key];
     tombol.forEach((b, i) => { b.setAttribute('aria-checked', String(i === sel)); b.tabIndex = i === sel ? 0 : -1; });
-    $('kamar').textContent = `KAMAR ${g.kamar}`;
-    $('nama').textContent = m.name;
+    $('kamar').textContent = `Kamar ${g.kamar}`;
+    $('nama').textContent = g.nama;
     $('desk').textContent = g.desc;
     $('arsi').textContent = g.arsitektur;
     $('spek').innerHTML = [
@@ -33,10 +33,11 @@
       ['RECALL / PRECISION', `${SG.id(m.recall, 3)} / ${SG.id(m.precision, 3)}`],
       ['AKURASI', SG.id(m.accuracy * 100, 1) + '%'], ['BRIER', SG.id(m.brier, 3)],
       [g.param, SG.id(m.n_params)], ['UKURAN, WAKTU', `${SG.id(m.size_kb)} KB, ${SG.id(m.infer_ms)} ms`],
-    ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+    ].map(([a, b]) => `<div><dt><i></i>${a.toLowerCase()}</dt><dd>${b}</dd></div>`).join('');
     const a = $('pakai');
     a.href = SG.url('/prediksi?model=' + m.key);
     a.textContent = `Pakai ${g.nama}`;
+    $('desk').textContent = `${m.name}. ${g.desc}`;
     SG.simpan('model', m.key);
     SG.perbaruiChip();
     if (putar && cakram[sel]) cakram[sel].userData.putar += Math.PI * 2;
@@ -73,8 +74,8 @@
       x.globalAlpha = 0.18; x.strokeStyle = '#fff'; x.lineWidth = 1;
       for (let i = 0; i < 60; i++) { x.beginPath(); x.arc(512, 512, 180 + i * 5.5, 0, 7); x.stroke(); }
       x.globalAlpha = 1; x.fillStyle = '#fff'; x.textAlign = 'center';
-      x.font = '600 150px "Inter Tight", sans-serif'; x.fillText(g.nama, 512, 330);
-      x.font = '500 46px "JetBrains Mono", monospace'; x.fillText(`KAMAR ${g.kamar}  ·  STAYGUARD`, 512, 780);
+      x.font = '180px "Caveat Brush", cursive'; x.fillText(g.nama.toUpperCase(), 512, 340);
+      x.font = '500 44px "IBM Plex Mono", monospace'; x.fillText(`KAMAR ${g.kamar}  ·  STAYGUARD`, 512, 780);
       x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(512, 512, 92, 0, 7); x.fill();
       x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 10;
       x.beginPath(); x.arc(512, 512, 170, 0, 7); x.stroke();
@@ -96,28 +97,29 @@
       rak.add(g);
       cakram.push(g);
     });
-    document.fonts.ready.then(() => cakram.forEach((g) => { g.children[0].material.map = label(g.userData.key); g.children[0].material.needsUpdate = true; }));
+    Promise.all([document.fonts.load('180px "Caveat Brush"'), document.fonts.load('60px "IBM Plex Mono"')]).catch(() => {}).then(() => cakram.forEach((g) => { g.children[0].material.map = label(g.userData.key); g.children[0].material.needsUpdate = true; }));
 
     const miring = { x: 0, y: 0 };
     let x0 = null;
     cv.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
     addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) ganti(sel + (e.clientX < x0 ? 1 : -1)); x0 = null; });
     addEventListener('pointermove', (e) => { miring.x = e.clientX / innerWidth - 0.5; miring.y = e.clientY / innerHeight - 0.5; });
-    const ukuran = () => { R.setSize(innerWidth, innerHeight, false); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); };
-    addEventListener('resize', ukuran);
+    const panel = $('panel-rak');
+    const ukuran = () => { R.setSize(panel.clientWidth, panel.clientHeight, false); C.aspect = panel.clientWidth / panel.clientHeight; C.updateProjectionMatrix(); };
+    new ResizeObserver(ukuran).observe(panel);
     ukuran();
     const diam = SG.reduce();
     let tampak = true;
     document.addEventListener('visibilitychange', () => { tampak = !document.hidden; if (tampak) requestAnimationFrame(frame); });
     function frame(now) {
       if (!tampak) return;
-      const sempit = innerWidth < 900;
-      C.position.set(miring.x * 1.5, -miring.y * 1.5, sempit ? 20 : 11.5);
+      const sempit = C.aspect < 0.85;
+      C.position.set(miring.x * 1.2, -miring.y * 1.2, sempit ? 15 : 12.5);
       C.lookAt(0, 0, 0);
-      rak.position.set(sempit ? 0 : 3.4, sempit ? -4.6 : -0.4, 0);
+      rak.position.set(0, -0.2, 0);
       cakram.forEach((g, i) => {
         const d = i - sel;
-        const x = sempit ? d * 5.2 : d > 0 ? d * 7.2 : d * 22, z = -Math.abs(d) * 3;
+        const x = d * (sempit ? 5.4 : 6.6), z = -Math.abs(d) * 3.2;
         g.position.x += (x - g.position.x) * (diam ? 1 : 0.07);
         g.position.z += (z - g.position.z) * (diam ? 1 : 0.07);
         g.position.y = diam ? 0 : Math.sin(now / 1200 + i) * 0.12;

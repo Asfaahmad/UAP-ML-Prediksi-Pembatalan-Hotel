@@ -2,7 +2,7 @@
 (async function () {
   const $ = (id) => document.getElementById(id);
   const ev = await SG.json('/api/evaluation');
-  const W = { xgb: '#8A96A3', ffnn: '#C9F24D', tabnet: '#FF8A6B', ensemble: '#6FA8FF' };
+  const W = { xgb: '#7F766F', ffnn: '#EA9330', tabnet: '#5D84A3', ensemble: '#000000' };
   const N = { xgb: 'XGBoost', ffnn: 'FFNN', tabnet: 'TabNet', ensemble: 'Ensemble' };
   const K3 = ['xgb', 'ffnn', 'tabnet'];
   const f3 = (v) => SG.id(v, 3);
@@ -35,7 +35,14 @@
 
   // ---------- navigasi bab ----------
   const navA = [...$('bab-nav').querySelectorAll('a')];
-  const tandai = (id) => navA.forEach((a) => a.setAttribute('aria-current', String(a.hash === '#' + id)));
+  let babAktif = null;
+  const tandai = (id) => {
+    if (id === babAktif) return;
+    babAktif = id;
+    navA.forEach((a) => a.setAttribute('aria-current', String(a.hash === '#' + id)));
+    const a = navA.find((x) => x.hash === '#' + id), nav = $('bab-nav');
+    if (a && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+  };
   const babs = [...document.querySelectorAll('.bab')];
   const aktifkan = () => { let id = babs[0].id; babs.forEach((b) => { if (b.getBoundingClientRect().top < innerHeight * 0.35) id = b.id; }); tandai(id); };
   const gulir = document.documentElement.classList.contains('sg-bridge') ? document.body : window;
@@ -46,8 +53,8 @@
   const kol = [['roc_auc', 'ROC-AUC'], ['pr_auc', 'PR-AUC'], ['f1', 'F1 batal'], ['recall', 'Recall'], ['precision', 'Precision'], ['accuracy', 'Akurasi'], ['brier', 'Brier']];
   const terbaik = Object.fromEntries(kol.map(([k]) => [k, (k === 'brier' ? Math.min : Math.max)(...Object.values(ov).map((r) => r[k]))]));
   $('tabel').innerHTML = `<thead><tr><th scope="col" style="width:24%">Model</th>${kol.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${
-    ['xgb', 'ffnn', 'tabnet', 'ensemble'].map((k) => { const r = ov[N[k]]; return `<tr><th scope="row" style="font-weight:500"><span style="display:inline-flex;align-items:center;gap:10px"><i style="width:12px;height:12px;border-radius:3px;background:${W[k]}"></i>${N[k]}${k === 'xgb' ? ' (baseline)' : k === 'ensemble' ? ' (rata-rata 3 model)' : ''}</span></th>${
-      kol.map(([c]) => `<td style="${Math.abs(r[c] - terbaik[c]) < 1e-9 ? 'font-weight:700;color:var(--limau)' : ''}">${f3(r[c])}</td>`).join('')}</tr>`; }).join('')}</tbody>`;
+    ['xgb', 'ffnn', 'tabnet', 'ensemble'].map((k) => { const r = ov[N[k]]; return `<tr><th scope="row" style="font-weight:500"><span style="display:inline-flex;align-items:center;gap:10px"><i style="width:12px;height:12px;border:1px solid #000;background:${W[k]}"></i>${N[k]}${k === 'xgb' ? ' (baseline)' : k === 'ensemble' ? ' (rata-rata 3 model)' : ''}</span></th>${
+      kol.map(([c]) => `<td style="${Math.abs(r[c] - terbaik[c]) < 1e-9 ? 'font-weight:700;background:var(--jingga)' : ''}">${f3(r[c])}</td>`).join('')}</tr>`; }).join('')}</tbody>`;
   $('art-tabel').innerHTML = `<span>Selisih ROC-AUC antar model hanya ${f3(Math.max(...auc) - Math.min(...auc))}, jadi tidak ada pemenang mutlak. FFNN unggul tipis di F1 dan recall (paling banyak menangkap batal), XGBoost unggul di precision. Menggabungkan ketiganya memberi skor tertinggi.</span>`;
 
   // ---------- grafik garis generik dengan tooltip ----------
@@ -56,16 +63,16 @@
     const X = (v) => L + (v - xr[0]) / (xr[1] - xr[0]) * (w - L - R), Y = (v) => h - B - (v - yr[0]) / (yr[1] - yr[0]) * (h - T - B);
     const tk = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
     let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${ylab} terhadap ${xlab}">`;
-    tk(yr[0], yr[1], 4).forEach((v) => { s += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(238,242,246,.1)"/><text x="${L - 6}" y="${Y(v) + 4}" font-size="11" fill="#7D8894" text-anchor="end">${SG.id(v, 1)}</text>`; });
-    tk(xr[0], xr[1], 5).forEach((v) => { s += `<text x="${X(v)}" y="${h - B + 16}" font-size="11" fill="#7D8894" text-anchor="middle">${fmtX(v)}</text>`; });
-    s += `<text x="${(L + w - R) / 2}" y="${h - 6}" font-size="12" fill="#A9B3BE" text-anchor="middle">${xlab}</text>`;
-    s += `<text x="12" y="${(T + h - B) / 2}" font-size="12" fill="#A9B3BE" text-anchor="middle" transform="rotate(-90 12 ${(T + h - B) / 2})">${ylab}</text>`;
-    if (diag) s += `<line x1="${X(diag[0][0])}" y1="${Y(diag[0][1])}" x2="${X(diag[1][0])}" y2="${Y(diag[1][1])}" stroke="#5D6875" stroke-dasharray="5 5"/>`;
+    tk(yr[0], yr[1], 4).forEach((v) => { s += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(0,0,0,.12)" stroke-dasharray="3 4"/><text x="${L - 6}" y="${Y(v) + 4}" font-size="11" fill="#4A4A4A" text-anchor="end">${SG.id(v, 1)}</text>`; });
+    tk(xr[0], xr[1], 5).forEach((v) => { s += `<text x="${X(v)}" y="${h - B + 16}" font-size="11" fill="#4A4A4A" text-anchor="middle">${fmtX(v)}</text>`; });
+    s += `<text x="${(L + w - R) / 2}" y="${h - 6}" font-size="12" fill="#000" text-anchor="middle">${xlab}</text>`;
+    s += `<text x="12" y="${(T + h - B) / 2}" font-size="12" fill="#000" text-anchor="middle" transform="rotate(-90 12 ${(T + h - B) / 2})">${ylab}</text>`;
+    if (diag) s += `<line x1="${X(diag[0][0])}" y1="${Y(diag[0][1])}" x2="${X(diag[1][0])}" y2="${Y(diag[1][1])}" stroke="#7F766F" stroke-dasharray="5 5"/>`;
     seri.forEach((sr) => {
       s += `<path d="${sr.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${sr.c}" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${SG.reduce() ? 0 : 1}" class="gl" style="transition:stroke-dashoffset 1.2s ease-out"/>`;
-      if (sr.dot) s += `<circle cx="${X(sr.dot[0])}" cy="${Y(sr.dot[1])}" r="6" fill="${sr.c}" stroke="#0B0F14" stroke-width="2"/>`;
+      if (sr.dot) s += `<circle cx="${X(sr.dot[0])}" cy="${Y(sr.dot[1])}" r="6" fill="${sr.c}" stroke="#000" stroke-width="2"/>`;
     });
-    s += `<line class="xh" y1="${T}" y2="${h - B}" stroke="#EEF2F6" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent" class="hit"/></svg><div class="tt"></div>`;
+    s += `<line class="xh" y1="${T}" y2="${h - B}" stroke="#000" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent" class="hit"/></svg><div class="tt"></div>`;
     el.innerHTML = s;
     const svg = el.querySelector('svg'), tt = el.querySelector('.tt'), xh = el.querySelector('.xh');
     const obs = new IntersectionObserver((es) => { if (es[0].isIntersecting) { el.querySelectorAll('.gl').forEach((p) => { p.style.strokeDashoffset = 0; }); obs.disconnect(); } });
@@ -76,7 +83,7 @@
       xh.setAttribute('x1', sx); xh.setAttribute('x2', sx); xh.setAttribute('opacity', '.35');
       const baris = seri.map((sr) => {
         const p = sr.pts.reduce((a, b) => (Math.abs(b[0] - xv) < Math.abs(a[0] - xv) ? b : a));
-        return `<span style="color:${sr.c === '#C9F24D' ? '#6E8A12' : sr.c}">■</span> ${sr.nama}: ${fmtY(p[1])}`;
+        return `<span style="color:${sr.c}">■</span> ${sr.nama}: ${fmtY(p[1])}`;
       });
       tt.innerHTML = `<b>${xlab} ${fmtX(xv)}</b><br>${baris.join('<br>')}`;
       tt.style.opacity = 1;
@@ -98,8 +105,8 @@
     const [[tn, fp], [fn, tp]] = ev.confusion[k];
     const sel = (bg, ink, l, n) => `<div class="sel" style="background:${bg};color:${ink}"><small>${l}</small><b>${SG.id(n)}</b></div>`;
     $('cm').innerHTML = `<span></span><span class="kp">ditebak datang</span><span class="kp">ditebak batal</span>
-      <span class="kp">aslinya datang</span>${sel('rgba(238,242,246,.1)', 'var(--tinta)', 'benar', tn)}${sel('rgba(255,194,75,.22)', 'var(--tinta)', 'salah tandai', fp)}
-      <span class="kp">aslinya batal</span>${sel('rgba(255,93,93,.25)', 'var(--tinta)', 'terlewat', fn)}${sel('var(--hijau)', 'var(--latar)', 'tertangkap', tp)}`;
+      <span class="kp">aslinya datang</span>${sel('#fff', '#000', 'benar', tn)}${sel('#F6D3A6', '#000', 'salah tandai', fp)}
+      <span class="kp">aslinya batal</span>${sel('#E5B7A5', '#000', 'terlewat', fn)}${sel('var(--limau)', '#000', 'tertangkap', tp)}`;
     $('cm-teks').innerHTML = `<p style="margin:0">Dari <b>${SG.id(fn + tp)}</b> booking yang akhirnya batal, ${N[k]} menangkap <b>${SG.id(tp)}</b> (${pct(tp / (fn + tp))}) dan melewatkan <b>${SG.id(fn)}</b>.</p>
       <p style="margin:0">Dari <b>${SG.id(tp + fp)}</b> booking yang ditandai batal, <b>${SG.id(fp)}</b> (${pct(fp / (tp + fp))}) ternyata datang.</p>
       <p style="margin:0">Kesalahan yang paling merugikan hotel adalah <b>batal terlewat</b>: kamar kosong tanpa persiapan. Bab 4 menunjukkan cara menguranginya.</p>`;
@@ -132,7 +139,7 @@
 
   // ---------- bab 2: kesalahan paling yakin ----------
   function gambarErr(j) {
-    $('err').innerHTML = ev.top_errors.filter((e) => e.jenis === j).map((e) => `<div class="err-kartu muncul"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-weight:600;font-size:28px;letter-spacing:-.04em">${pct(e.prob)}</b><span style="font-size:13px;color:var(--abu-2)">aslinya ${e.label ? 'batal' : 'datang'}</span></div>
+    $('err').innerHTML = ev.top_errors.filter((e) => e.jenis === j).map((e) => `<div class="err-kartu muncul"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--tangan);font-weight:400;font-size:38px;line-height:1">${pct(e.prob)}</b><span style="font-size:13px;color:var(--abu-2)">aslinya ${e.label ? 'batal' : 'datang'}</span></div>
       <div style="color:var(--abu)">${e.hotel}, ${e.negara}, lead time ${e.lead_time} hari, ${e.segmen}, ${e.deposit}</div>
       ${e.top_shap.map((s) => `<div style="display:flex;justify-content:space-between;gap:8px"><span>${s.label} = ${s.nilai}</span><span style="font-variant-numeric:tabular-nums;color:${s.shap >= 0 ? 'var(--merah)' : 'var(--biru)'}">${s.shap >= 0 ? '+' : '−'}${SG.id(Math.abs(s.shap) * 100, 1)}</span></div>`).join('')}</div>`).join('');
   }
@@ -161,7 +168,7 @@
     $('pend-atas').innerHTML = `<div><b>€ ${juta(pd.total_batal)}</b><span>nilai ${SG.id(pd.n_batal)} booking yang batal di data test</span></div>
       <div><b>${pct(pd.total_batal / pd.total_semua)}</b><span>dari seluruh nilai booking periode Mei–Agustus 2017</span></div>`;
     $('pend').innerHTML = K4.map((k) => { const a = pd.model[k].ambang_05, b = pd.model[k].ambang_hemat; return `<div class="pend-baris">
-      <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${W[k]};margin-right:8px"></i>${N[k]}</span>
+      <span><i style="display:inline-block;width:10px;height:10px;border:1px solid #000;background:${W[k]};margin-right:8px"></i>${N[k]}</span>
       <div class="bar2">
         <div class="trek2"><i data-w="${a.tertangkap / pd.total_batal * 100}" style="background:${W[k]}88"></i></div>
         <small>ambang 0,5: € ${juta(a.tertangkap)} tertangkap (${pct(a.tertangkap / pd.total_batal)})</small>
@@ -181,7 +188,7 @@
     K3.forEach((k) => {
       const r = biaya(k, rasio);
       seri.push({ nama: N[k], c: W[k], pts: r.pts, dot: r.b });
-      hasil.push(`<div style="display:flex;gap:10px;align-items:baseline"><i style="width:12px;height:12px;border-radius:3px;background:${W[k]};flex:none"></i><span><b style="color:var(--tinta)">${N[k]}</b>: ambang ${SG.id(r.b[0], 2)}, recall ${SG.id(r.recall, 2)}, precision ${SG.id(r.precision, 2)}, biaya ${Math.round(r.hemat * 100)}% lebih rendah dari ambang 0,5</span></div>`);
+      hasil.push(`<div style="display:flex;gap:10px;align-items:baseline"><i style="width:12px;height:12px;border:1px solid #000;background:${W[k]};flex:none"></i><span><b style="color:var(--tinta)">${N[k]}</b>: ambang ${SG.id(r.b[0], 2)}, recall ${SG.id(r.recall, 2)}, precision ${SG.id(r.precision, 2)}, biaya ${Math.round(r.hemat * 100)}% lebih rendah dari ambang 0,5</span></div>`);
     });
     $('biaya-hasil').innerHTML = hasil.join('');
     const f = biaya('ffnn', rasio);
@@ -194,6 +201,6 @@
 
   // ---------- bab 4: faktor global ----------
   const g = ev.shap_global.slice(0, 10), mx = g[0].mean_abs;
-  $('shapg').innerHTML = g.map((r) => `<div class="seg" style="grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 56px"><span>${r.label}</span><div class="trek"><i data-w="${r.mean_abs / mx * 100}" style="background:var(--limau)"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${SG.id(r.mean_abs * 100, 1)}</span></div>`).join('');
+  $('shapg').innerHTML = g.map((r) => `<div class="seg" style="grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 56px"><span>${r.label}</span><div class="trek"><i data-w="${r.mean_abs / mx * 100}" style="background:var(--karat)"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${SG.id(r.mean_abs * 100, 1)}</span></div>`).join('');
   requestAnimationFrame(() => $('shapg').querySelectorAll('i[data-w]').forEach((i) => { i.style.width = i.dataset.w + '%'; }));
 })();
