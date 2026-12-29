@@ -10,7 +10,18 @@ Ujian Akhir Praktikum (UAP) Machine Learning, Laboratorium Informatika, Universi
 | NIM | 202310370311203 |
 | Tema | Travel |
 | Jenis data | Tabular (119.390 baris, 32 kolom) |
+| Model | FFNN dan TabNet (deep learning), XGBoost (baseline), Ensemble |
 | Live demo | **[stayguard-uap.streamlit.app](https://stayguard-uap.streamlit.app)** |
+
+![Halaman lobi StayGuard](reports/figures/web_lobi.jpg)
+
+**Ringkasan hasil** (22.177 booking uji, Mei–Agustus 2017):
+
+- Model terpilih **FFNN**: akurasi 78,5%, F1 0,702, recall 0,623, ROC-AUC 0,878, ukuran 82 KB.
+- Dengan ambang hemat biaya 0,13, booking batal senilai **€ 4,69 juta dari € 4,99 juta (94%)** terdeteksi lebih awal.
+- Setiap prediksi dijelaskan dengan SHAP dan disertai saran tindakan.
+
+**Daftar isi:** [1. Deskripsi Proyek](#1-deskripsi-proyek) · [2. Langkah Instalasi](#2-langkah-instalasi) · [3. Deskripsi Model](#3-deskripsi-model) · [4. Hasil dan Analisis](#4-hasil-dan-analisis) · [5. Live Demo dan Aplikasi Web](#5-link-live-demo-dan-aplikasi-web) · [Struktur Repo](#struktur-repo)
 
 ---
 
@@ -26,11 +37,35 @@ Pembatalan reservasi membuat kamar kosong di saat terakhir dan pendapatan hilang
 4. Menjelaskan setiap prediksi dengan **SHAP** dan menyajikannya di aplikasi web, lengkap dengan saran tindakan.
 
 ### Dataset
-**Hotel Booking Demand**: Antonio, N., de Almeida, A., & Nunes, L. (2019). *Hotel booking demand datasets*. Data in Brief, 22, 41–49. Diunduh dari Kaggle: [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand). Isinya booking sebuah resort dan sebuah hotel kota di Portugal, kedatangan Juli 2015 sampai Agustus 2017. 37% booking berakhir batal. Tidak ada augmentasi data.
+**Hotel Booking Demand**: Antonio, N., de Almeida, A., & Nunes, L. (2019). *Hotel booking demand datasets*. Data in Brief, 22, 41–49. Diunduh dari Kaggle: [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand). Isinya booking sebuah resort dan sebuah hotel kota di Portugal, kedatangan Juli 2015 sampai Agustus 2017. 37% booking berakhir batal.
 
-**Kolom yang sengaja dibuang** (bocor atau baru diketahui setelah booking dibuat): `reservation_status`, `reservation_status_date`, `assigned_room_type`, `booking_changes`, `days_in_waiting_list`. Bukti kebocorannya: dengan kolom-kolom itu ROC-AUC XGBoost menjadi **1,000**, tanpa kolom itu **0,915** (split acak).
+### Pembersihan data
 
-**Split berbasis waktu**: train Jul 2015–Des 2016 (78.589), validasi Jan–Apr 2017 (18.442), test Mei–Agt 2017 (22.177). Split acak memberi ROC-AUC 0,943, sedangkan split waktu 0,878. Split waktu lebih jujur karena meniru pemakaian nyata: model memprediksi booking di masa depan.
+| Yang dicek | Sebelum | Sesudah |
+|---|---|---|
+| Jumlah baris | 119.390 | 119.208 (182 dibuang) |
+| Baris tanpa tamu | 180 | 0 |
+| Harga per malam tidak wajar | 2 (−6,38 dan 5.400) | 0 |
+| Jumlah kolom | 32 | 27 (5 kolom bocor dibuang) |
+| `children` kosong | 4 | diisi 0 |
+| `country` kosong | 488 | "Tidak diketahui" |
+| `agent` kosong | 16.340 | "0" (tanpa agen) |
+| `company` kosong | 112.593 | diganti penanda ada/tidak ada |
+| Baris duplikat | 31.994 | tetap dipakai, karena dataset tidak punya ID booking |
+
+**Kolom bocor yang dibuang** (berisi hasil akhir atau baru diketahui setelah booking dibuat): `reservation_status`, `reservation_status_date`, `assigned_room_type`, `booking_changes`, `days_in_waiting_list`. Buktinya: dengan kolom itu ROC-AUC XGBoost menjadi **1,000**, tanpa kolom itu **0,915** (split acak).
+
+**Augmentasi:** tidak dipakai, karena datanya sudah melebihi syarat 50.000 baris. Yang ditambahkan adalah fitur turunan (total malam, total tamu, harga per tamu, musim, dan penanda agen, perusahaan, serta Portugal).
+
+### Pembagian data
+
+| Bagian | Periode kedatangan | Jumlah | Batal |
+|---|---|---|---|
+| Train | Jul 2015 – Des 2016 | 78.589 | 36,2% |
+| Validasi | Jan – Apr 2017 | 18.442 | 36,5% |
+| Test | Mei – Agt 2017 | 22.177 | 40,6% |
+
+Data dibagi menurut waktu, bukan acak, karena model dipakai untuk booking di masa depan. Split acak memberi ROC-AUC 0,943, sedangkan split waktu 0,878: lebih rendah, tapi lebih jujur.
 
 ## 2. Langkah Instalasi
 
@@ -62,6 +97,9 @@ pdm run streamlit run streamlit_app.py
 ```
 Tampilan dan perhitungannya sama dengan versi Flask: halaman yang sama diekspor menjadi komponen Streamlit, dan panggilan API dijawab oleh `stayguard/service.py`, kode yang juga dipakai Flask. Jalankan ulang skrip ekspor setiap kali template, CSS/JS, atau model berubah.
 
+<details>
+<summary>Training ulang di Colab dan pengecekan kode</summary>
+
 **Training ulang** (Google Colab, GPU T4): buka `notebooks/01_data_dan_training.ipynb` di Colab lalu *Run all*. Notebook meng-clone repo ini, mengunduh dataset, melatih ketiga model dengan Optuna (30 trial per model), dan menyimpan artefak ke `models/`. `notebooks/02_evaluasi_dan_error_analysis.ipynb` membuat evaluasi, error analysis, dan `models/evaluation.json`.
 
 **Cek kode dan kesamaan web dengan notebook:**
@@ -70,6 +108,8 @@ pdm run pytest                       # 47 tes
 pdm run python scripts/check_parity.py
 ```
 `check_parity.py` memprediksi ulang 20 booking test lewat jalur yang dipakai web dan membandingkannya dengan angka dari Colab (selisih maksimum saat ini 9,2 × 10⁻⁷).
+
+</details>
 
 ## 3. Deskripsi Model
 
@@ -82,6 +122,12 @@ Semua model menerima **29 fitur**: 18 numerik (lead time, lama inap, jumlah tamu
 | **TabNet** | Feature transformer + attentive transformer (sparsemax), Ghost BatchNorm, embedding kategori; mask attention menjadi penjelasan bawaan | n_d = n_a = 32, 6 decision step, γ 1,21, lr 0,0069 |
 | **Ensemble** | Rata-rata peluang XGBoost, FFNN, dan TabNet (soft voting), tanpa training tambahan. Bisa dipilih di web seperti model lain | ROC-AUC test tertinggi: 0,883 |
 
+**Tuning dan fine-tuning.** Hyperparameter dicari dengan Optuna di data validasi. Semua model dilatih dari nol, jadi tidak ada fine-tuning model pre-trained. Overfitting dicegah dengan dropout, weight decay, dan early stopping.
+
+![Kurva training](reports/figures/kurva_training.png)
+
+![Halaman pilih model](reports/figures/web_model.jpg)
+
 ## 4. Hasil dan Analisis
 
 ### Perbandingan di data test (Mei–Agustus 2017, ambang 0,5)
@@ -91,11 +137,13 @@ Semua model menerima **29 fitur**: 18 numerik (lead time, lama inap, jumlah tamu
 | XGBoost | 0,879 | 0,834 | 0,695 | 0,606 | 0,815 | 0,784 | 0,148 | 19.604 simpul | 1.274 KB | 27 ms |
 | **FFNN** | 0,878 | 0,836 | **0,702** | **0,623** | 0,803 | **0,785** | 0,145 | 18.559 | 82 KB | 18 ms |
 | TabNet | 0,877 | 0,830 | 0,685 | 0,593 | 0,810 | 0,779 | 0,145 | 145.885 | 576 KB | 33 ms |
-| Ensemble (rata-rata) | **0,883** | **0,837** | 0,696 | 0,606 | **0,817** | 0,785 | **0,143** | | | |
+| Ensemble (rata-rata) | **0,883** | **0,837** | 0,696 | 0,606 | **0,817** | 0,785 | **0,143** | 184.048 | 1.932 KB | ±79 ms |
 
 ![Perbandingan model](reports/figures/perbandingan_model.png)
 ![ROC dan PR](reports/figures/roc_pr.png)
 ![Confusion matrix](reports/figures/confusion_matrix.png)
+
+**Cara membaca confusion matrix FFNN:** dari 8.998 booking yang batal, 5.608 tertangkap dan 3.390 terlewat (recall 62,3%). Dari 6.985 yang ditebak batal, 5.608 benar dan 1.377 alarm palsu (precision 80,3%).
 
 **Pembahasan.** Ketiga model hampir sama kuat (ROC-AUC 0,877–0,879). FFNN memberi F1 dan recall kelas batal tertinggi dengan ukuran file terkecil (82 KB) dan prediksi tercepat. TabNet memakai parameter terbanyak tanpa keuntungan akurasi; untuk data tabular berukuran sedang, model yang lebih sederhana sudah cukup. Ensemble memberi ROC-AUC tertinggi (0,883) dan bisa dipilih di web, tapi model bawaan web tetap FFNN: selisihnya kecil, sedangkan Ensemble harus menjalankan ketiga model sekaligus.
 
@@ -123,6 +171,7 @@ SHAP global FFNN menempatkan negara asal, jumlah permintaan khusus, agen, jenis 
 Jika satu kamar kosong tak terduga dianggap 3× lebih mahal daripada satu tindakan sia-sia, ambang terbaik turun ke 0,11–0,16. Recall naik ke ±0,94–0,96 dan total biaya turun 37–45% dibanding ambang 0,5. Rasio biaya bisa digeser langsung di halaman Evaluasi.
 
 **Saran perbaikan:**
+
 1. Booking mendadak dan segmen Direct/Corporate: tambahkan fitur yang baru ada menjelang kedatangan (konfirmasi ulang, perubahan terakhir) dan pakai ambang lebih rendah khusus kelompok ini.
 2. Tamu Portugal sering salah ditandai: tambahkan riwayat per tamu (ID pelanggan) supaya model tidak menilai dari negara saja.
 3. Latih ulang secara berkala, karena pola pembatalan bergeser per musim dan per tahun.
@@ -140,9 +189,22 @@ Nilai booking = harga per malam (ADR) × jumlah malam. Di data test, booking yan
 
 Booking batal yang tertangkap lebih awal masih bisa diselamatkan (minta deposit, kirim pengingat, overbooking terukur). Alarm palsu cukup ditangani dengan tindakan ringan. Di halaman Prediksi, setiap hasil juga menampilkan nilai booking dan pendapatan yang berisiko hilang (peluang × nilai).
 
-## 5. Aplikasi Web
+## 5. Link Live Demo dan Aplikasi Web
 
-Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang disertakan di `app/static/js/vendor/`). Tampilannya terinspirasi situs [Toko Kopi Tuku](https://www.tuku.coffee/en): warna khaki, krem, karat, jingga, dan limau, garis hitam tegas, judul tulisan tangan (Caveat Brush), dan teks mesin ketik (IBM Plex Mono). Kedua font berlisensi SIL OFL dan disimpan di `app/static/fonts/`.
+### Live demo: **[stayguard-uap.streamlit.app](https://stayguard-uap.streamlit.app)**
+
+Berjalan di Streamlit Community Cloud (Python 3.12). Aplikasi gratis bisa tertidur kalau lama tidak dibuka; klik tombol untuk membangunkannya dan tunggu beberapa menit.
+
+### Cara memakai
+1. Buka **Model**, pilih salah satu dari empat model.
+2. Buka **Prediksi**, isi formulir atau klik **Isi contoh booking**, lalu klik **Hitung risiko**.
+3. Baca peluang batal, alasannya (SHAP), dan saran tindakan. Ubah satu isian di grafik **Bagaimana kalau…** untuk melihat pengaruhnya.
+
+![Halaman prediksi](reports/figures/web_prediksi.jpg)
+
+![Halaman evaluasi](reports/figures/web_evaluasi.jpg)
+
+### Halaman dan fitur
 
 | Halaman | Isi |
 |---|---|
@@ -152,15 +214,18 @@ Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang diser
 | **Night audit (evaluasi)** | Ringkasan empat angka kunci, lalu empat bab: (1) siapa paling baik: tabel, ROC, PR; (2) di mana salahnya: confusion matrix, kelompok yang sering meleset, kesalahan paling yakin + SHAP; (3) bisa dipercaya: cek kebocoran, split waktu, kalibrasi, kurva training; (4) cara memakainya: ambang berbasis biaya, faktor paling berpengaruh |
 | **Arsip data** | Sumber dataset, kolom yang dibuang dan alasannya, pembagian data |
 
-Pindah halaman memakai view transition: isi lama bergeser ke kiri, isi baru masuk dari kanan, menu tetap di tempat; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
+<details>
+<summary>Detail teknis web: API, animasi, dan aset</summary>
 
 **API:** `GET /api/models`, `GET /api/form`, `GET /api/contoh`, `GET /api/fasad`, `GET /api/evaluation`, `POST /api/predict`, `POST /api/explain`, `POST /api/whatif`. Input yang tidak valid dibalas 422 beserta pesan per field.
 
+Flask + HTML/CSS/JavaScript tanpa framework (3D memakai three.js r160 yang disertakan di `app/static/js/vendor/`). Tampilannya terinspirasi situs [Toko Kopi Tuku](https://www.tuku.coffee/en): warna khaki, krem, karat, jingga, dan limau, garis hitam tegas, judul tulisan tangan (Caveat Brush), dan teks mesin ketik (IBM Plex Mono). Kedua font berlisensi SIL OFL dan disimpan di `app/static/fonts/`.
+
+Pindah halaman memakai view transition: isi lama bergeser ke kiri, isi baru masuk dari kanan, menu tetap di tempat; Esc kembali ke lobi. Semua animasi mati jika `prefers-reduced-motion` aktif, dan tampilan rapi di HP (diuji pada lebar 390 px).
+
 Tiga halaman memakai video hotel sebagai panel (Lobi: bel resepsionis, Evaluasi: kamar hotel, Data: kota malam). Klip diambil dari [Mixkit](https://mixkit.co/free-stock-video/hotel/) (gratis di bawah Mixkit License), lalu dibuat berputar mulus dan dikecilkan ke 720p tanpa suara di `app/static/video/`. Jika pengguna menyalakan "kurangi gerakan", video berhenti.
 
-## 6. Link Live Demo
-
-**[stayguard-uap.streamlit.app](https://stayguard-uap.streamlit.app)** (Streamlit Community Cloud, Python 3.12). Aplikasi gratis bisa tidur bila lama tidak dibuka; buka beberapa menit sebelum demo lalu klik tombol untuk membangunkannya.
+</details>
 
 ## Struktur Repo
 
